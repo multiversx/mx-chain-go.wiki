@@ -2,6 +2,7 @@
 
 
 [//]: # (============= LEVEL 1: OVERVIEW ==============================)
+
 ## Overview of the tasks performed by the Node 
 [](#overview-of-tasks)
 
@@ -400,6 +401,7 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 
 <hr/>
+
 [//]: # (==============================================================)
 
 ## Uncategorized things that the Node uses or does 
@@ -691,9 +693,9 @@ Another example is the [Nonce of a Block](#the-nonce-of-a-block). *TODO expand*
 * ☐ *Do the prefixes for Elrond values follow the SI prefixes?*
 
 
+<hr/>
 
 [//]: # (============== LEVEL 3: COMPONENTS ===========================)
-<hr/>
 
 ## The Components of the Node 
 [](#the-components-of-the-node)
