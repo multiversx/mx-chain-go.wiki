@@ -1,6 +1,5 @@
 # Architecture and Components of the Node
 
-
 [//]: # (============= LEVEL 1: OVERVIEW ==============================)
 
 ## Overview of the tasks performed by the Node 
@@ -8,6 +7,7 @@
 
 The Elrond Network is a peer-to-peer network of machines called **Nodes**. The
 Nodes perform all the tasks required by the Elrond protocol:
+
 * they accept transactions from users in the outside world (see [Receiving Transactions](#receiving-transactions))
 * they execute the transactions and put them into blocks (see [Building Blocks](#building-blocks))
 * they execute custom code (SmartContracts) deployed to the blockchain and called by transactions (see [Executing
@@ -37,7 +37,6 @@ possible, the Node must be a complex piece of software.
 
 <hr/>
 
-[//]: # (============== LEVEL 2: TASKS ================================)
 
 ## The tasks performed by the Node, in more detail 
 [](#tasks-in-more-detail)
@@ -47,10 +46,10 @@ possible, the Node must be a complex piece of software.
 [](#receiving-transactions)
 
 The main purpose of the Nodes in the Elrond Network is to execute the Transactions requested by its users. When a user wants to
-request the execution of a Transaction, they submit it to any Node's [REST API](Components-of-the-Node.md#the-rest-api) - doing
+request the execution of a Transaction, they submit it to any Node's [REST API](Components.md#the-rest-api) - doing
 this causes the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
 [execution](#executing-transactions) and its eventual inclusion in the
-[blockchain](Elements-of-the-Protocol.md#the-blockchain-briefly). This means that the REST API of the Nodes collectively
+[blockchain](Elements.md#the-blockchain-briefly). This means that the REST API of the Nodes collectively
 represents the "entry point" through which the Network receives information and requests from the outside world. Note that
 people who run Nodes on their own machines may choose to disable the REST API, allowing their Nodes to focus strictly on
 [producing blocks](#producing-blocks) for the Network. On the other hand, there are Nodes in the Network that are dedicated
@@ -94,6 +93,7 @@ In its very simplest form, a [Transaction](#transactions) is the atomic transfer
 [Accounts](#accounts). After a Transaction is executed, commited to the blockchain and declared [final](#block-finality), the
 Transaction takes full effect and cannot ever be reverted anymore. More complex Transactions also require [executing
 SmartContracts](#executing-smartcontracts) and storing the results, but the principle remains the same for all Transactions:
+
 * Transactions must arrive at Nodes through [Gossip](#gossip)
 * Transactions involve two Accounts (Sender and Destination)
 * Transactions are executed atomically (a Transaction has no effect until it is executed completely)
@@ -215,6 +215,7 @@ Transactions (which are also stored in their own Miniblocks). See the linked sec
 
 ### Executing SmartContracts 
 [](#executing-smartcontracts)
+
 * ☐ *Describe how a Transaction with a SmartContract call looks like*
 * ☐ *Describe how a Transaction with a SmartContract deployment looks like*
 * ☐ *Connect this section with the Processor components*
@@ -410,120 +411,6 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 [//]: # (============== LEVEL 3: COMPONENTS ===========================)
 
-## The Components of the Node 
-[](#the-components-of-the-node)
-
-
-[//]: # (--------------------------------)
-### The REST API 
-[](#the-rest-api)
-*TODO*
-
-
-[//]: # (--------------------------------)
-### The Messenger 
-[](#the-messenger)
-*TODO*
-
-
-[//]: # (--------------------------------)
-### Interceptors 
-[](#interceptors)
-
-* ☐ *Interceptors: Interceptors listen to channels based on the topology of the Network - there is a Topic & Interceptor for each
-  pair of sender-receiver Shards*
-* ☐ *Interceptors: there are dedicated Interceptors on consensus-specific topics*
-
-An Interceptor is the component that reacts to the arrival of a [Message](#the-message) on a specific [Topic](#topics).
-The main role of Interceptors is to add incoming information from the Network into the [Data Pool](#the-data-pool). Note
-that Interceptors **do not react to all Messages**: they only react to [valid Messages](#a-valid-message) and to Message
-that arrive on [Topics of interest](#topics-of-interest-for-a-node). This means that no Interceptor will react to
-invalid or uninteresting Messages - such Messages will be automatically dropped.
-
-Because Messages are [propagated through the Network](#propagation-of-information) in a [peer-to-peer](#libp2p) manner,
-Interceptors are invoked by the [Messenger](#the-messenger). This means that Interceptors must implement the interface
-`p2p.MessageProcessor`:
-
-```go
-type MessageProcessor interface {
-	ProcessReceivedMessage(message p2p.MessageP2P) error
-}
-```
-
-The function `Interceptor.ProcessReceivedMessage()` must therefore perform all the handling required. 
-
-*Where in the source code are Messages dropped due to being invalid or having uninteresting Topics?*
-
-*[TODO add list of instantiated Interceptors directly from the Messenger structure at runtime]*
-
-
-
-[//]: # (--------------------------------)
-### Resolvers 
-[](#resolvers)
-
-* ☐ *Resolvers: they send a reply back directly to the requesting Peer (the PeerID is in the Message containing the initial request)*
- 
-
-
-
-[//]: # (--------------------------------)
-### The Data Pool 
-[](#the-data-pool)
-
-* ☐ *Data Pool: clarify that there's one Data Pool, with multiple sub-pools*
-* ☐ *Notifier (inside Data Pools): reacts to the insertion of a certain piece of information into the Data Pool*
-* ☐ *Notifier (inside Data Pools): if the Node was awaiting a reply with a specific info, it sets a Notifier which saves the
-    newly inserted info into a "Requested info" Data Pool*
-
-The Data Pool is a heterogeneous container, present in each Node, which stores information that has arrived through
-valid Messages from the Network and awaits processing (see [how Nodes communicate](#communication-between-nodes) using
-Messages). Note that before having their contents stored in the Data Pool, all Messages that arrive from the Network to
-the Node must have already been [validated](#a-valid-message) by [Interceptors](#interceptors).
-
-A Node's Data Pool contains not only the information that is vehiculated through the Network and has somehow arrived
-at the Node, but it also contains information that the Node has requested from its Peers (and they responded).
-
-Here's an example of how a transaction ends up in the Data Pool of a Node, after being propagated to the network:
-  1. some user in the world wants to call a SmartContract
-  1. this generates a transaction with a sum of ERD and containing a call to a SmartContract method 
-     (see [Executing SmartContracts](#executing-smartcontracts))
-  1. the Transaction is propagated through the Network by broadcasting it to as many Nodes as possible - every Node,
-     ideally (see the details of peer-to-peer [Propagation of information](#propagation-of-information))
-  1. every Node that hears about this Transaction will store it in its Data Pool, after its Interceptors validate the
-     Message that contains it
-
-There are two types of Data Pools, which contain different types of information, depending on what kind of Node created
-it. These two types of Data Pools are **Sharded Data Pool** and **Meta Data Pool**. See below.
-
-#### Sharded Data Pool 
-[](#sharded-data-pool)
-
-It is used by Nodes that are part of *normal Shards* (as opposed to Metashard Nodes).
-```go
-type PoolsHolder interface {
-  Transactions() ShardedDataCacherNotifier
-  UnsignedTransactions() ShardedDataCacherNotifier
-  Headers() storage.Cacher
-  HeadersNonces() Uint64SyncMapCacher
-  MiniBlocks() storage.Cacher
-  PeerChangesBlocks() storage.Cacher
-  MetaBlocks() storage.Cacher
-}
-```
-
-#### Meta Data Pool 
-[](#meta-data-pool)
-
-It is used by Nodes that are part of the *Metashard* (as opposed to Nodes in normal Shards)
-```go
-  type MetaPoolsHolder interface {
-    MetaChainBlocks() storage.Cacher
-    MiniBlockHashes() ShardedDataCacherNotifier
-    ShardHeaders() storage.Cacher
-    HeadersNonces() Uint64SyncMapCacher
-  }
-```
 
 
 [//]: # (==============================================================)
