@@ -1,7 +1,7 @@
 .PHONY : build open compile refresh
 
-MDFILES=Home Elements Components
-MDFILES_TO_OPEN=Home Elements Components
+MDFILES=Home Elements Components VM
+MDFILES_TO_OPEN=Home Elements Components VM
 
 MARKDOWN=python3 -m markdown
 MARKDOWNEXTRAS = -x fenced_code -x smarty -x toc
