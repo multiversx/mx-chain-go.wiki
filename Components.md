@@ -114,3 +114,5 @@ It is used by Nodes that are part of the *Metashard* (as opposed to Nodes in nor
   }
 ```
 
+
+[modeline]: # ( vim: set textwidth=128: )
