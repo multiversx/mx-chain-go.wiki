@@ -1,39 +1,31 @@
 ## Elements of the Protocol
-[](#uncategorized-things-that-the-node-uses-or-does)
 
 
 ### The State
-[](#the-state)
 
 
 
 ### Shards, briefly 
-[](#shards-briefly)
 *TODO*
 
 
 #### Levels of Sharding 
-[](#levels-of-sharding)
 *TODO*
 
 * ☐ *Importance of Sharding Levels: State Sharding > Transaction Sharding > Network Sharding*
 
 ##### State Sharding 
-[](#state-sharding)
 *TODO*
 
 ##### Transaction Sharding 
-[](#transaction-sharding)
 *TODO*
 
 ##### Network Sharding 
-[](#network-sharding)
 *TODO*
 
 
 
 ### Accounts 
-[](#accounts)
 *TODO*
 
 * ☐ *Accounts are permanently bound to a Shard*
@@ -42,12 +34,10 @@
 
 
 #### Account ownership 
-[](#account-ownership)
 *TODO*
 
 
 #### The Nonce of an Account 
-[](#the-nonce-of-an-account)
 *TODO*
 
 * ☐ *Initially 0*
@@ -59,7 +49,6 @@
 
 
 ### The Message 
-[](#the-message)
 
 The Message is a string of X bytes, both encrypted and cryptographically signed, sent by a Node to one or more of its
 peers. Normally, a Node broadcasts a Message to all its peers. In effect, this means "I'm sending this *into the
@@ -74,13 +63,11 @@ replies to info requests?*
 
 
 #### A valid Message 
-[](#a-valid-message)
 *TODO*
 
 
 
 ### The Blockchain, briefly
-[](#the-blockchain-briefly)
 *TODO*
 
 * ☐ *Stored on the State*
@@ -88,7 +75,6 @@ replies to info requests?*
 
 
 ### Blocks 
-[](#blocks)
 *TODO*
 
 * ☐ *Hashing and signing*
@@ -97,14 +83,12 @@ replies to info requests?*
 
 
 #### Miniblocks 
-[](#miniblocks)
 *TODO*
 
 * ☐ *Hashing and signing*
 * ☐ *The Gas Limit of a Miniblock*
 
 ##### Types of Miniblocks within a Block 
-[](#types-of-miniblocks-within-a-block)
 *TODO*
 
 * Miniblocks with value-transferring Intra-Shard Transactions
@@ -121,12 +105,10 @@ replies to info requests?*
 
 
 #### Block finality 
-[](#block-finality)
 *TODO*
 
 
 #### The Nonce of a Block
-[](#the-nonce-of-block)
 *TODO*
 
 * ☐ *Initially 0*
@@ -136,11 +118,9 @@ replies to info requests?*
 
 
 ### Transactions 
-[](#transactions)
 
 
 #### Anatomy of a Transaction 
-[](#anatomy-of-a-transaction)
 
 * ☐ *Clarify what the `Challenge` field does and whether it will be removed soon or not*
  
@@ -160,30 +140,29 @@ type Transaction struct {
 
 
 #### Creating a Transaction 
-[](#creating-a-transaction)
 
 * ☐ *Transactions: the Wallet, when generating Transactions, must query the Network for Nonces*
 * ☐ *Retrieving the Nonce for a Transaction*
 * ☐ *Creating a Transaction that calls a SmartContract*
 * ☐ *Creating a Transaction that deploys a SmartContract*
 
-A user can request the execution of a desired Transaction by submitting it to the [REST API](Components#the-rest-api) of any of the Nodes
-of the Network. The Node that receives the Transaction then propagates it through the Network, leading to its execution. See
-[Receiving Transactions](Home#receiving-transactions) for an overview on how this happens. For more details on how Transactions are
-executed after being propagated through the Network, see [Executing Transactions](Home#executing-transactions).
+A user can request the execution of a desired Transaction by submitting it to the [REST API](Components#the-rest-api) of any of
+the Nodes of the Network. The Node that receives the Transaction then propagates it through the Network, leading to its
+execution. See [Receiving Transactions](Home#receiving-transactions) for an overview on how this happens. For more details on
+how Transactions are executed after being propagated through the Network, see [Executing
+Transactions](Home#executing-transactions).
 
 To request the execution of a Transaction, one must first create define it, sign it and then serialize it. This results in a
 JSON string which can then be submitted to the REST API of a Node. Note that during the first step, [Defining a
-Transaction](Elements#defining-a-transaction), the constructed Transaction object must have the `Signature` and `Challenge` fields empty
-/ unset. This is because the value for the `Signature` field will be generated in the next step, [Signing a
-Transaction](Elements#signing-a-transaction), and only afterwards is the `Signature` field set to the newly generated value. These steps
-are described in the following subsections. 
+Transaction](Elements#defining-a-transaction), the constructed Transaction object must have the `Signature` and `Challenge`
+fields empty / unset. This is because the value for the `Signature` field will be generated in the next step, [Signing a
+Transaction](Elements#signing-a-transaction), and only afterwards is the `Signature` field set to the newly generated value.
+These steps are described in the following subsections. 
 
-There are minor differences between creating Transactions that simply transfer [ERD](Elements#elrond-tokens) and creating Transactions
-that call a [SmartContract](Elements#smartcontracts). *TODO add more overview here*
+There are minor differences between creating Transactions that simply transfer [ERD](Elements#elrond-tokens) and creating
+Transactions that call a [SmartContract](Elements#smartcontracts). *TODO add more overview here*
 
 ##### Defining a Transaction 
-[](#defining-a-transaction)
 
 Defining a Transaction requires the following pieces of information:
 
@@ -208,11 +187,10 @@ Defining a Transaction requires the following pieces of information:
 * __`Data`__: ?
 
 Comparing the list above with the structure of a complete Transaction, shown in [Anatomy of a
-Transaction](Elements#anatomy-of-a-transaction), one can see that the `Signature` and `Challenge` fields are missing. These two fields
-will be added in the next step, [Signing a Transaction](Elements#signing-a-transaction).
+Transaction](Elements#anatomy-of-a-transaction), one can see that the `Signature` and `Challenge` fields are missing. These two
+fields will be added in the next step, [Signing a Transaction](Elements#signing-a-transaction).
 
 ##### Signing a Transaction 
-[](#signing-a-transaction)
 
 [Transactions](Elements#transactions) are [signed](Elements#cryptographic-signing) in order to prove ownership over the Sender
 [Account](#account) - it would obviously be undesirable to have someone define a Transaction where the Sender Account belongs to
@@ -222,55 +200,45 @@ Account is considered to [own that Account](Elements#account-ownership).
 
 
 ##### Serializing a Transaction 
-[](#serializing-a-transaction)
 *TODO*
 
 
 
 ### Cryptography
-[](#cryptography)
 
 
 #### Cryptographic signing
-[](#cryptographic-signing)
 
 
 
 ### SmartContracts 
-[](#smartcontracts)
 *TODO*
 
 
 
 ### The Metachain 
-[](#the-metachain)
 *TODO*
 
 
 #### Notarizing Blocks on the Metachain 
-[](#notarizing-blocks-on-the-metachain)
 *TODO*
 
 
 
 ### Topics 
-[](#topics)
 *TODO*
 
 #### Topics of interest for a Node 
-[](#topics-of-interest-for-a-node)
 *TODO*
 
 
 
 ### libp2p 
-[](#libp2p)
 *TODO*
 
 
 
 ### Nonces 
-[](#nonces)
 
 A Nonce is a number the value of which is used only once, then changed to a new value. The simplest Nonce is the incrementing
 Nonce - after each usage of the value, it is incremented. Incrementing Nonces also have the advantage of being ordered, thus
@@ -287,11 +255,9 @@ Another example is the [Nonce of a Block](Elements#the-nonce-of-a-block). *TODO 
 
 
 ### Elrond tokens 
-[](#elrond-tokens)
 *TODO*
 
 #### Elrond token subdivisions 
-[](#elrond-token-subdivisions)
 *TODO*
 
 * ☐ *Transaction Value and Transaction GasPrice are specified in attoElronds*

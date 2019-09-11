@@ -1,22 +1,18 @@
 ## The Components of the Node 
-[](#the-components-of-the-node)
 
 
 [//]: # (--------------------------------)
 ### The REST API 
-[](#the-rest-api)
 *TODO*
 
 
 [//]: # (--------------------------------)
 ### The Messenger 
-[](#the-messenger)
 *TODO*
 
 
 [//]: # (--------------------------------)
 ### Interceptors 
-[](#interceptors)
 
 * ☐ *Interceptors: Interceptors listen to channels based on the topology of the Network - there is a Topic & Interceptor for each
   pair of sender-receiver Shards*
@@ -48,7 +44,6 @@ The function `Interceptor.ProcessReceivedMessage()` must therefore perform all t
 
 [//]: # (--------------------------------)
 ### Resolvers 
-[](#resolvers)
 
 * ☐ *Resolvers: they send a reply back directly to the requesting Peer (the PeerID is in the Message containing the initial request)*
  
@@ -57,7 +52,6 @@ The function `Interceptor.ProcessReceivedMessage()` must therefore perform all t
 
 [//]: # (--------------------------------)
 ### The Data Pool 
-[](#the-data-pool)
 
 * ☐ *Data Pool: clarify that there's one Data Pool, with multiple sub-pools*
 * ☐ *Notifier (inside Data Pools): reacts to the insertion of a certain piece of information into the Data Pool*
@@ -86,7 +80,6 @@ There are two types of Data Pools, which contain different types of information,
 it. These two types of Data Pools are **Sharded Data Pool** and **Meta Data Pool**. See below.
 
 #### Sharded Data Pool 
-[](#sharded-data-pool)
 
 It is used by Nodes that are part of *normal Shards* (as opposed to Metashard Nodes).
 ```go
@@ -102,7 +95,6 @@ type PoolsHolder interface {
 ```
 
 #### Meta Data Pool 
-[](#meta-data-pool)
 
 It is used by Nodes that are part of the *Metashard* (as opposed to Nodes in normal Shards)
 ```go

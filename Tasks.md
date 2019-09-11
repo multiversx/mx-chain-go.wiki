@@ -3,7 +3,6 @@
 [//]: # (============= LEVEL 1: OVERVIEW ==============================)
 
 ## Overview of the tasks performed by the Node 
-[](#overview-of-tasks)
 
 The Elrond Network is a peer-to-peer network of machines called **Nodes**. The
 Nodes perform all the tasks required by the Elrond protocol:
@@ -31,7 +30,6 @@ possible, the Node must be a complex piece of software.
 
 
 ### The special case of Observer Nodes 
-[](#the-special-case-of-observer-nodes)
 *TODO*
 
 
@@ -39,11 +37,9 @@ possible, the Node must be a complex piece of software.
 
 
 ## The tasks performed by the Node, in more detail 
-[](#tasks-in-more-detail)
 
 
 ### Receiving Transactions 
-[](#receiving-transactions)
 
 The main purpose of the Nodes in the Elrond Network is to execute the Transactions requested by its users. When a user wants to
 request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api) - doing
@@ -87,7 +83,6 @@ Transactions to propagate, given it has not disabled its REST API.
 
 
 ### Executing Transactions 
-[](#executing-transactions)
 
 In its very simplest form, a [Transaction](Elements#transactions) is the atomic transfer of [ERD](Elements#elrond-tokens) between two specific
 [Accounts](Elements#accounts). After a Transaction is executed, commited to the blockchain and declared [final](Elements#block-finality), the
@@ -145,7 +140,6 @@ types of Transactions are executed.
 
 
 #### Executing Intra-Shard Transactions 
-[](#executing-intra-shard-transactions)
 
 An Intra-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to the __same
 [Shard](Elements#shards-briefly)__. This is the simpler kind of Transaction to execute, as opposed to [executing Cross-Shard
@@ -157,6 +151,7 @@ Transaction involves Accounts assigned to the same Shard (as its name implies), 
 information required__. 
 
 The steps of execution are as follows:
+
 1. [Certain Nodes](Tasks#the-nodes-that-participate-in-consensus) of the Shard begin the [Consensus
    process](Tasks#participating-in-consensus).
 1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the Intra-Shard Transaction. This
@@ -174,7 +169,6 @@ Transactions (which are also stored in their own Miniblocks). See the linked sec
 
 
 #### Executing Cross-Shard Transactions 
-[](#executing-cross-shard-transactions)
 
 An Cross-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to
 __different [Shard](Elements#shards-briefly)__. This is the more complex kind of Transaction to execute, as opposed to
@@ -215,7 +209,6 @@ Transactions (which are also stored in their own Miniblocks). See the linked sec
 
 
 ### Executing SmartContracts 
-[](#executing-smartcontracts)
 
 * ☐ *Describe how a Transaction with a SmartContract call looks like*
 * ☐ *Describe how a Transaction with a SmartContract deployment looks like*
@@ -232,27 +225,24 @@ A [Transaction](Elements#transactions) is usually a value-transferring process, 
 [execution](Tasks#executing-transactions), but there is a special kind of Transactions which, on top of transferring value, also
 request the execution of custom code. Such custom code must have already been published to the
 [Blockchain](Elements#the-blockchain-briefly) in the form of a SmartContract (*TODO link*) before anyone could request its execution.
-Publishing a SmartContract to the Blockchain is called __deploying the SmartContract__ (performed as a special Transaction),
-while requesting the execution of code from within a SmartContract is referred to as __calling the SmartContract__. Both the
-deployment of a SmartContract or a call to one will require a component dedicated to handling SmartContracts: the [Virtual
-Machine](VM). 
+Publishing a SmartContract to the Blockchain is called [deploying the SmartContract](VM#deploying-a-smartcontract)
+(performed as a special Transaction), while requesting the execution of code from within a SmartContract is referred to as
+[calling the SmartContract](VM#calling-a-smartcontract). Both the deployment of a SmartContract or a call to one will require a
+component dedicated to handling SmartContracts: the [Virtual Machine](VM). 
 
 
 
 ### Producing Blocks 
-[](#producing-blocks)
 *TODO*
 
 
 #### Building a Block
-[](#building-a-block)
 *TODO*
 
 
 
 
 ### Gas 
-[](#gas)
 
 * ☐ *TxFee = GasPrice ⨯ ConsumedGas*
 * ☐ *TxFeeLimit = GasPrice ⨯ GasLimit*
@@ -262,19 +252,16 @@ Machine](VM).
 
 
 #### Gas consumed by operations
-[](#gas-consumed-by-operations)
 *TODO*
 
 
 
 ### Timekeeping 
-[](#timekeeping)
 *TODO*
 
 
 
 ### Propagation of information 
-[](#propagation-of-information)
 
 Each Node is constantly listening to its [connected Peers](Tasks#the-peers-of-a-node) for incoming information of all kind,
 packaged as atomic [Messages](Elements#the-message). A Message may arrive to the Node because it was either:
@@ -319,7 +306,6 @@ its peer-to-peer communication.
 
 
 #### Gossip 
-[](#gossip)
 
 A Node will automatically re-broadcast to its Peers most Messages that it receives (e.g. containing
 [Transactions](Elements#transactions) or [other information](Tasks#types-of-information-propagated-through-the-network)), in order to
@@ -350,31 +336,23 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 
 #### Direct Messages
-[](#direct-messages)
 *TODO*
 
 
 #### The peers of a Node 
-[](#the-peers-of-a-node)
 *TODO*
 
 
 #### Types of information propagated through the network 
-[](#types-of-information-propagated-through-the-network)
 
 ##### Transactions 
-[](#netinfo-transactions)
 ##### Unsigned Transactions 
-[](#netinfo-unsigned-transactions)
 ##### Block headers 
-[](#netinfo-block-headers)
 ##### Block header nonces 
-[](#netinfo-block-header-nonces)
 
 
 
 ### Requesting information from Peers 
-[](#requesting-information-from-peers)
 *TODO*
 
 * ☐ *Requests: when and how are requests generated?*
@@ -387,27 +365,22 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 
 ### Participating in Consensus 
-[](#participating-in-consensus)
 *TODO*
 
 #### The Nodes that participate in Consensus 
-[](#the-nodes-that-participate-in-consensus)
 *TODO*
 
 
 #### Communication during Consensus 
-[](#communication-during-consensus)
 *TODO*
 
 
 #### Rewarding Nodes for work 
-[](#rewarding-nodes-for-their-work)
 *TODO*
 
 
 
 ### Detecting malicious activity
-[](#detecting-malicious-activity)
 *TODO*
 
 
