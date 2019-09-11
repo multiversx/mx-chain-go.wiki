@@ -7,7 +7,7 @@ the source-code presented in the Wiki, the reader should be familiar with the Go
 The content is organized as follows:
 
 * [Tasks](Tasks) contains a behavioral overview of the Node and the tasks it must fulfill in order to function as a part of the
-  Elrond Network.
+  Elrond Network. The reader is encouraged to start here.
 * [Elements](Elements) is a dictionary-like description of the Elrond Protocol, explaining the concepts required to understand
   the tasks performed by the Node. It is indended to be used as a reference page. Many of the links in the [Tasks](Tasks) page
   lead to sections of the [Elements](Elements).
