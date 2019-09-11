@@ -8,7 +8,7 @@
 The Elrond Network is a peer-to-peer network of machines called **Nodes**. The
 Nodes perform all the tasks required by the Elrond protocol:
 
-* they accept transactions from users in the outside world (see [Receiving Transactions](Home.md#receiving-transactions))
+* they accept transactions from users in the outside world (see [Receiving Transactions](Home#receiving-transactions)) 
 * they execute the transactions and put them into blocks (see [Building a Block](Home.md#building-a-block))
 * they execute custom code (SmartContracts) deployed to the blockchain and called by transactions (see [Executing
   SmartContracts](Home.md#executing-smartcontracts))
@@ -46,7 +46,7 @@ possible, the Node must be a complex piece of software.
 [](#receiving-transactions)
 
 The main purpose of the Nodes in the Elrond Network is to execute the Transactions requested by its users. When a user wants to
-request the execution of a Transaction, they submit it to any Node's [REST API](Components.md#the-rest-api) - doing
+request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api) - doing
 this causes the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
 [execution](Home.md#executing-transactions) and its eventual inclusion in the
 [blockchain](Elements.md#the-blockchain-briefly). This means that the REST API of the Nodes collectively
