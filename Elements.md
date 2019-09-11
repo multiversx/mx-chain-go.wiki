@@ -167,58 +167,58 @@ type Transaction struct {
 * ☐ *Creating a Transaction that calls a SmartContract*
 * ☐ *Creating a Transaction that deploys a SmartContract*
 
-A user can request the execution of a desired Transaction by submitting it to the [REST API](Components.md#the-rest-api) of any of the Nodes
+A user can request the execution of a desired Transaction by submitting it to the [REST API](Components#the-rest-api) of any of the Nodes
 of the Network. The Node that receives the Transaction then propagates it through the Network, leading to its execution. See
-[Receiving Transactions](Home.md#receiving-transactions) for an overview on how this happens. For more details on how Transactions are
-executed after being propagated through the Network, see [Executing Transactions](Home.md#executing-transactions).
+[Receiving Transactions](Home#receiving-transactions) for an overview on how this happens. For more details on how Transactions are
+executed after being propagated through the Network, see [Executing Transactions](Home#executing-transactions).
 
 To request the execution of a Transaction, one must first create define it, sign it and then serialize it. This results in a
 JSON string which can then be submitted to the REST API of a Node. Note that during the first step, [Defining a
-Transaction](Elements.md#defining-a-transaction), the constructed Transaction object must have the `Signature` and `Challenge` fields empty
+Transaction](Elements#defining-a-transaction), the constructed Transaction object must have the `Signature` and `Challenge` fields empty
 / unset. This is because the value for the `Signature` field will be generated in the next step, [Signing a
-Transaction](Elements.md#signing-a-transaction), and only afterwards is the `Signature` field set to the newly generated value. These steps
+Transaction](Elements#signing-a-transaction), and only afterwards is the `Signature` field set to the newly generated value. These steps
 are described in the following subsections. 
 
-There are minor differences between creating Transactions that simply transfer [ERD](Elements.md#elrond-tokens) and creating Transactions
-that call a [SmartContract](Elements.md#smartcontracts). *TODO add more overview here*
+There are minor differences between creating Transactions that simply transfer [ERD](Elements#elrond-tokens) and creating Transactions
+that call a [SmartContract](Elements#smartcontracts). *TODO add more overview here*
 
 ##### Defining a Transaction 
 [](#defining-a-transaction)
 
 Defining a Transaction requires the following pieces of information:
 
-* __`Value`__: The amount of [ERD](Elements.md#elrond-tokens) to be transferred by this Transaction. The `Value` is a very large
-    integer, specifiying how many [attoElrond](Elements.md#elrond-token-subdivisions) to transfer. Note that 1 Elrond = 10^18 attoElrond.
-* __`Sender Address`__: a byte array representing the address of the Sender [Account](Elements.md#accounts) which is initiating the
+* __`Value`__: The amount of [ERD](Elements#elrond-tokens) to be transferred by this Transaction. The `Value` is a very large
+    integer, specifiying how many [attoElrond](Elements#elrond-token-subdivisions) to transfer. Note that 1 Elrond = 10^18 attoElrond.
+* __`Sender Address`__: a byte array representing the address of the Sender [Account](Elements#accounts) which is initiating the
   Transaction and is sending an amount of ERD to the Destination Account, as specified by the `Value` field. If this
-  Transaction involves the [execution of a SmartContract](Home.md#executing-smartcontracts), then the SmartContract will be executed on
+  Transaction involves the [execution of a SmartContract](Home#executing-smartcontracts), then the SmartContract will be executed on
   the behalf of the Sender Account.
 * __`Receiver Address`__: a byte array representing the address of the Receiver Account, which will receive the amound of ERD
-    specified by the Transaction. This address may belong to a [SmartContract](Elements.md#smartcontracts) Account, thus executing this
+    specified by the Transaction. This address may belong to a [SmartContract](Elements#smartcontracts) Account, thus executing this
     Transaction implies executing some code from the SmartContract.
-* __`Nonce`__: the [Nonce](Elements.md#the-nonce-of-an-account) associated with the Sender Account. *TODO expand? also explain how it must
+* __`Nonce`__: the [Nonce](Elements#the-nonce-of-an-account) associated with the Sender Account. *TODO expand? also explain how it must
     be acquired*
-* __`GasPrice`__: the amount of attoElronds that the Sender Account will pay for each unit of [Gas](Home.md#gas) consumed by Nodes
+* __`GasPrice`__: the amount of attoElronds that the Sender Account will pay for each unit of [Gas](Home#gas) consumed by Nodes
   for the execution of this Transaction. `GasPrice` will be used to compute the amount of ERD received by the Node which
-  executes this Transaction and adds it to a [proposed Block](Home.md#producing-blocks), as
-  [compensation](Home.md#rewarding-nodes-for-their-work) for the expended computational effort.
+  executes this Transaction and adds it to a [proposed Block](Home#producing-blocks), as
+  [compensation](Home#rewarding-nodes-for-their-work) for the expended computational effort.
 * __`GasLimit`__: the limit of units of Gas that a Node may consume to execute this Transaction, limiting the maximum cost that
   the Sender Account will have to pay for this Transaction to be executed. When Nodes execute the Transaction and
-  `GasLimit` is exceeded, they will abort its execution. See [Gas](Home.md#gas) for more details.
+  `GasLimit` is exceeded, they will abort its execution. See [Gas](Home#gas) for more details.
 * __`Data`__: ?
 
 Comparing the list above with the structure of a complete Transaction, shown in [Anatomy of a
-Transaction](Elements.md#anatomy-of-a-transaction), one can see that the `Signature` and `Challenge` fields are missing. These two fields
-will be added in the next step, [Signing a Transaction](Elements.md#signing-a-transaction).
+Transaction](Elements#anatomy-of-a-transaction), one can see that the `Signature` and `Challenge` fields are missing. These two fields
+will be added in the next step, [Signing a Transaction](Elements#signing-a-transaction).
 
 ##### Signing a Transaction 
 [](#signing-a-transaction)
 
-[Transactions](Elements.md#transactions) are [signed](Elements.md#cryptographic-signing) in order to prove ownership over the Sender
+[Transactions](Elements#transactions) are [signed](Elements#cryptographic-signing) in order to prove ownership over the Sender
 [Account](#account) - it would obviously be undesirable to have someone define a Transaction where the Sender Account belongs to
 *another* user, but the Receiving Account belongs to themselves. Each Account address is, in fact, the Public Key of a
 cryptographic Key Pair (the other key in the Key Pair being the Secret Key). And whoever has the Secret Key corresponding to the
-Account is considered to [own that Account](Elements.md#account-ownership). 
+Account is considered to [own that Account](Elements#account-ownership). 
 
 
 ##### Serializing a Transaction 
@@ -278,11 +278,11 @@ they force a sort of arrow-of-time in a single direction across the entire Netwo
 Elrond Network are incrementing Nonces, the "incrementing" quality is usually left implied and the term "Nonce" is used without
 adjective.
 
-As an example, each [Transaction](Elements.md#transactions) requires a Nonce. Specifically, this is the [current Nonce of the
-Account](Elements.md#the-nonce-of-an-account) that initiates the Transaction (briefly, each Account has its own Nonce, which is copied
+As an example, each [Transaction](Elements#transactions) requires a Nonce. Specifically, this is the [current Nonce of the
+Account](Elements#the-nonce-of-an-account) that initiates the Transaction (briefly, each Account has its own Nonce, which is copied
 directly into a new Transaction, and incremented only after the Transaction is executed successfully).
 
-Another example is the [Nonce of a Block](Elements.md#the-nonce-of-a-block). *TODO expand*
+Another example is the [Nonce of a Block](Elements#the-nonce-of-a-block). *TODO expand*
 
 
 

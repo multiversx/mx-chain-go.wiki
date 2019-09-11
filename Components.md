@@ -22,14 +22,14 @@
   pair of sender-receiver Shards*
 * ☐ *Interceptors: there are dedicated Interceptors on consensus-specific topics*
 
-An Interceptor is the component that reacts to the arrival of a [Message](Elements.md#the-message) on a specific [Topic](Elements.md#topics).
-The main role of Interceptors is to add incoming information from the Network into the [Data Pool](Components.md#the-data-pool). Note
-that Interceptors **do not react to all Messages**: they only react to [valid Messages](Elements.md#a-valid-message) and to Message
-that arrive on [Topics of interest](Home.md#topics-of-interest-for-a-node). This means that no Interceptor will react to
+An Interceptor is the component that reacts to the arrival of a [Message](Elements#the-message) on a specific [Topic](Elements#topics).
+The main role of Interceptors is to add incoming information from the Network into the [Data Pool](Components#the-data-pool). Note
+that Interceptors **do not react to all Messages**: they only react to [valid Messages](Elements#a-valid-message) and to Message
+that arrive on [Topics of interest](Home#topics-of-interest-for-a-node). This means that no Interceptor will react to
 invalid or uninteresting Messages - such Messages will be automatically dropped.
 
-Because Messages are [propagated through the Network](Home.md#propagation-of-information) in a [peer-to-peer](Elements.md#libp2p) manner,
-Interceptors are invoked by the [Messenger](Components.md#the-messenger). This means that Interceptors must implement the interface
+Because Messages are [propagated through the Network](Home#propagation-of-information) in a [peer-to-peer](Elements#libp2p) manner,
+Interceptors are invoked by the [Messenger](Components#the-messenger). This means that Interceptors must implement the interface
 `p2p.MessageProcessor`:
 
 ```go
@@ -65,9 +65,9 @@ The function `Interceptor.ProcessReceivedMessage()` must therefore perform all t
     newly inserted info into a "Requested info" Data Pool*
 
 The Data Pool is a heterogeneous container, present in each Node, which stores information that has arrived through
-valid Messages from the Network and awaits processing (see [how Nodes communicate](Home.md#communication-between-nodes) using
+valid Messages from the Network and awaits processing (see [how Nodes communicate](Home#communication-between-nodes) using
 Messages). Note that before having their contents stored in the Data Pool, all Messages that arrive from the Network to
-the Node must have already been [validated](Elements.md#a-valid-message) by [Interceptors](Components.md#interceptors).
+the Node must have already been [validated](Elements#a-valid-message) by [Interceptors](Components#interceptors).
 
 A Node's Data Pool contains not only the information that is vehiculated through the Network and has somehow arrived
 at the Node, but it also contains information that the Node has requested from its Peers (and they responded).
@@ -76,9 +76,9 @@ Here's an example of how a transaction ends up in the Data Pool of a Node, after
 
   1. some user in the world wants to call a SmartContract
   1. this generates a transaction with a sum of ERD and containing a call to a SmartContract method 
-     (see [Executing SmartContracts](Home.md#executing-smartcontracts))
+     (see [Executing SmartContracts](Home#executing-smartcontracts))
   1. the Transaction is propagated through the Network by broadcasting it to as many Nodes as possible - every Node,
-     ideally (see the details of peer-to-peer [Propagation of information](Home.md#propagation-of-information))
+     ideally (see the details of peer-to-peer [Propagation of information](Home#propagation-of-information))
   1. every Node that hears about this Transaction will store it in its Data Pool, after its Interceptors validate the
      Message that contains it
 

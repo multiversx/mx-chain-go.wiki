@@ -10,7 +10,9 @@ MARKDOWNEXTRAS = -x fenced_code -x smarty -x toc
 # (myfile.html#someanchor), i.e. MD to HTML. Needed because locally, for
 # previewing, we need links to HTML files, but on GitHub, links to MD files
 # work automatically as if they were HTML files (GitHub renders them automatically)
-SED_REPLACE_MD_HTML := sed -r -e 's/([^(]*)\(([^.]*)\.md([)]*)/\1\(\2\.html\3/g'
+REGEX_FOR_LINKS_WITH_ANCHORS := 's/([^(]*)\(([^\#]*)\#([^)]*)\)/\1\(\2\.html\#\3\)/g'
+REGEX_FOR_PLAIN_LINKS := 's/([^\]]*)\]\(([^)\#]*)\)/\1\]\(\2.html\)/g'
+SED_REPLACE_MD_HTML := sed -r -e $(REGEX_FOR_LINKS_WITH_ANCHORS) -e $(REGEX_FOR_PLAIN_LINKS)
 
 BROWSER="firefox"
 BROWSER_WINDOW := $(shell xdotool search --sync --all --onlyvisible --name ${BROWSER})
@@ -27,3 +29,6 @@ $(MDFILES):
 
 open:
 	xdg-open ./Home.html
+
+test:
+	cat test.md | $(SED_REPLACE_MD_HTML)
