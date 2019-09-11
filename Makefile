@@ -1,7 +1,7 @@
 .PHONY : build open compile refresh
 
-MDFILES=Home Elements Components VM
-MDFILES_TO_OPEN=Home Elements Components VM
+MDFILES=Home Tasks Elements Components VM
+MDFILES_TO_OPEN=Home Tasks Elements Components VM
 
 MARKDOWN=python3 -m markdown
 MARKDOWNEXTRAS = -x fenced_code -x smarty -x toc
@@ -27,5 +27,3 @@ $(MDFILES):
 
 open:
 	xdg-open ./Home.html
-	xdg-open ./Elements.html
-	xdg-open ./Components.html
