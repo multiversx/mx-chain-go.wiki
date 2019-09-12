@@ -19,12 +19,12 @@ According to its [project page](http://www.kframework.org/index.php/Main_Page), 
 semantic framework in which programming languages, type systems and formal analysis tools can be defined using configurations,
 computations and rules."*
 
-In simpler words, one generates an interpreter for their new programming language by defining the programming language using K's
-formal rules, which K then uses to generate the source code of the interpreter. Note that the K Framework *does not execute
-anything*; instead, it is used to create the interpreter that executes code written in the desired programming language.
-Therefore, once the formal definition of the desired programming language has been written, the K Framework is used only once to
-generate the interpreter. Afterwards, one uses the generated interpreter only and must not be concern themselves with whether
-the interpreter was created by a source code generator or was written by hand.
+In simpler words, one generates an interpreter for their new programming language by defining it using K's formal rules, which K
+then uses to generate the source code of the interpreter. Note that the K Framework *does not execute anything*; instead, it is
+used to create the interpreter that executes code written in the desired programming language. Therefore, once the formal
+definition of the desired programming language has been written, the K Framework is used only once to generate the interpreter.
+Afterwards, one uses the generated interpreter only and must not be concern themselves with whether the interpreter was created
+by a source code generator or was written by hand.
 
 
 ### Creating the IELE VM using K
