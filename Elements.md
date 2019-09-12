@@ -47,6 +47,12 @@
     unique per Network*
 
 
+### SmartContracts
+*TODO*
+
+* ☐ *What can a SmartContract do?*
+* ☐ *Examples of SmartContracts*
+
 
 ### The Message 
 

@@ -1,7 +1,6 @@
 .PHONY : build open compile refresh
 
-MDFILES=Home Tasks Elements Components VM
-MDFILES_TO_OPEN=Home Tasks Elements Components VM
+MDFILES=Home Tasks Elements Components VM IELEVM
 
 MARKDOWN=python3 ./compilemd.py
 
