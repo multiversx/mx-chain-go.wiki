@@ -15,5 +15,6 @@ The content is organized as follows:
   to be used as a reference page. Again, many links from [Tasks](Tasks) lead here.
 * [VM](VM) provides an overview of the Virtual Machine managed by the Node in order to run Smart Contracts. The interested
   reader should be familiar with concepts of Computer Architecture and the theory of Programming Language Design.
+* [IELEVM](IELEVM) describes the Virtual Machine that is best supported by the Elrond Node and shipped by default.
 
 [modeline]: # ( vim: set textwidth=128: )
