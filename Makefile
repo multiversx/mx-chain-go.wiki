@@ -3,8 +3,7 @@
 MDFILES=Home Tasks Elements Components VM
 MDFILES_TO_OPEN=Home Tasks Elements Components VM
 
-MARKDOWN=python3 -m markdown
-MARKDOWNEXTRAS = -x fenced_code -x smarty -x toc
+MARKDOWN=python3 ./compilemd.py
 
 # This replaces any links of the form (myfile.md#someanchor) into
 # (myfile.html#someanchor), i.e. MD to HTML. Needed because locally, for
@@ -25,7 +24,7 @@ refresh:
 compile: $(MDFILES)
 
 $(MDFILES):
-	cat $@.md | $(SED_REPLACE_MD_HTML) | $(MARKDOWN) $(MARKDOWNEXTRAS) > $@.html
+	cat $@.md | $(SED_REPLACE_MD_HTML) | $(MARKDOWN) > $@.html
 
 open:
 	xdg-open ./Home.html
