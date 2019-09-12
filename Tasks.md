@@ -29,10 +29,6 @@ Because of the complicated tasks listed above must be performed reliably, in a r
 possible, the Node must be a complex piece of software.
 
 
-### The special case of Observer Nodes 
-*TODO*
-
-
 <hr/>
 
 
@@ -42,33 +38,43 @@ possible, the Node must be a complex piece of software.
 ### Receiving Transactions 
 
 The main purpose of the Nodes in the Elrond Network is to execute the Transactions requested by its users. When a user wants to
-request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api) - doing
-this causes the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
-[execution](Tasks#executing-transactions) and its eventual inclusion in the
-[blockchain](Elements#the-blockchain-briefly). This means that the REST API of the Nodes collectively
-represents the "entry point" through which the Network receives information and requests from the outside world. Note that
-people who run Nodes on their own machines may choose to disable the REST API, allowing their Nodes to focus strictly on
-[producing blocks](Tasks#producing-blocks) for the Network. On the other hand, there are Nodes in the Network that are dedicated
-"entry points" and never produce Blocks (but contribute meaningfully in other ways). See the last paragraph of this section for
-details.
+request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api), because doing this
+causes the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
+[execution](Tasks#executing-transactions) and its eventual inclusion in the [Blockchain](Elements#the-blockchain-briefly). This
+means that the REST API of the Nodes collectively represents the "entry point" through which the Network receives information
+and requests from the outside world. 
+
+Note that people who run Nodes on their own machines may choose to disable the REST API,
+allowing their Nodes to focus strictly on [producing blocks](Tasks#producing-blocks) for the Network. On the other hand, there
+are Nodes in the Network that are dedicated "entry points" and never produce Blocks (but contribute meaningfully in other ways).
+See below for details.
+
+
+#### The Wallet
 
 While any user can submit a desired Transaction to any Node directly through its REST API, there is a convenient method of
 submitting Transactions to the Network at large: Elrond provides a Web application which, among other features, enables its
 users to easily submit Transactions to the Network without having to worry about technicalities such as composing a valid
 Transaction, signing it and selecting an appropriate Node to submit it to. This Web application is the Elrond Wallet, currently
-submitting Transactions to the Testnet and accessible at [testnet.elrond.com/#/wallet](https://testnet.elrond.com/#/wallet/). 
+submitting Transactions to the Testnet and is accessible at [testnet.elrond.com/#/wallet](https://testnet.elrond.com/#/wallet/). 
 
-To create a Transaction, the Wallet takes user input, such as the destination Account and the sum of ERD to transfer,
-then uses this input to perform the operations described in the section [Creating a Transaction](Elements#creating-a-transaction). The
-resulting Transaction is passed to the Proxy, which is a separate application which maintains a list of Nodes to submit
-Transactions to - these Nodes are selected in such manner that any Transaction submitted to them will be processed by the
-Network as soon and as efficiently as possible. The Proxy will then submit the Transaction on behalf of the user to the REST API
-of one of its listed Nodes, selected for (1) being online at the moment and (2) being located within 
-the [Shard](Elements#shards-briefly) to which the [Sender's Account](Elements#accounts) belongs (see [Executing
-Transactions](Tasks#executing-transactions) for the reason of this second criterion). After receiving the Transaction on its REST
-API, that specific Node will [propagate](Tasks#propagation-of-information) the Transaction throughout the Network, which will lead to
-its execution.
-*TODO maybe rephrase? it's hard to read*
+To create a Transaction, the Wallet takes user input, such as the destination Account and the sum of ERD to transfer, then uses
+this input to perform the operations described in the section [Creating a Transaction](Elements#creating-a-transaction). The
+resulting Transaction is passed to the [Proxy](Tasks#the-proxy), which is an intermediary application that handles incoming
+Transaction requests from the Wallet and submits them to certain dedicated Nodes in the Elrond Network.
+
+
+#### The Proxy
+
+While any Node in the Network can accept Transaction requests, the [Elrond Wallet](Tasks#the-wallet) submits Transactions to the
+Proxy application, which maintains a list of Nodes to forward Transaction requests to - these Nodes are selected in such manner
+that any Transaction submitted to them will be processed by the Network as soon and as efficiently as possible. 
+
+The Proxy will submit a Transaction on behalf of the user to the REST API of one of its listed Nodes, selected for (1) being
+online at the moment and (2) being located within the [Shard](Elements#shards-briefly) to which the [Sender's
+Account](Elements#accounts) belongs (see [Executing Transactions](Tasks#executing-transactions) for the reason of this second
+criterion). After receiving the Transaction on its REST API, that specific Node will
+[propagate](Tasks#propagation-of-information) the Transaction throughout the Network, which will lead to its execution.
 
 Note that the Nodes enlisted by the Proxy for Transaction submission are not just some random Nodes - they are specific Nodes
 maintained by Elrond, which __do not ever participate in Consensus__, also known as [Observer
@@ -76,61 +82,70 @@ Nodes](Tasks#the-special-case-of-observer-nodes) (as opposed to the normal Nodes
 as a default dedicated "entry point" into the Network. Moreover, Observer Nodes play an important role in the health and
 stability of the Network, because they act as fast propagators of information and have a lot of storage space. This means that
 the performance requirements of running a Node can be lowered for normal Nodes, and the machines that run normal Nodes are not
-as stressed as they would be without Observers. It is worth repeating here, though, that submitting a Transaction through the
-Wallet, and implicitly to the Observer Nodes maintained by Elrond, is completely optional - any Node of the Network will accept
-Transactions to propagate, given it has not disabled its REST API.
+as stressed as they would be without Observers. 
+
+It is worth repeating here, though, that submitting a Transaction through the Wallet, and implicitly to the Observer Nodes
+maintained by Elrond, is completely optional - any Node of the Network will accept Transactions to propagate, given it has not
+disabled its REST API.
 
 
 
 ### Executing Transactions 
 
-In its very simplest form, a [Transaction](Elements#transactions) is the atomic transfer of [ERD](Elements#elrond-tokens) between two specific
-[Accounts](Elements#accounts). After a Transaction is executed, commited to the blockchain and declared [final](Elements#block-finality), the
-Transaction takes full effect and cannot ever be reverted anymore. More complex Transactions also require [executing
-SmartContracts](Tasks#executing-smartcontracts) and storing the results, but the principle remains the same for all Transactions:
+In its very simplest form, a [Transaction](Elements#transactions) is the atomic transfer of [ERD](Elements#elrond-tokens)
+between two specific [Accounts](Elements#accounts). After a Transaction is executed, commited to the
+[Blockchain](Elements#the-blockchain-briefly) and declared [final](Elements#block-finality), the Transaction takes full effect
+and cannot ever be reverted anymore. More complex Transactions also require [executing
+SmartContracts](Tasks#executing-smartcontracts) and storing the results, but the principle remains the same for all
+Transactions:
 
 * Transactions must arrive at Nodes through [Gossip](Tasks#gossip)
-* Transactions involve two Accounts (Sender and Destination)
+* Transactions involve two [Accounts](Elements#accounts) (Sender and Destination)
 * Transactions are executed atomically (a Transaction has no effect until it is executed completely)
-* Transactions are incremental changes of the global State (?)
-* Transactions are stored in bulk in the form of Blocks
+* Transactions are incremental changes of the global [State](Elements#the-state) (?)
+* Transactions are stored in bulk in the form of [Blocks](Elements#blocks)
 * Transactions must be first declared *final* before taking full effect
 * Transactions cannot be reverted once declared final
 
-Nodes [receive Transactions](Tasks#receiving-transactions) from the outside world on their [REST API](Elements#the-rest-api), which they
-propagate throughout the Network for execution. The execution of a Transaction involves a set of verifications against any
-faults in the Transaction, then its inclusion in a [Block](Elements#blocks) that was proposed and validated by the Nodes [participating
-in a Consensus process](Tasks#participating-in-consensus). 
+Nodes [receive Transactions](Tasks#receiving-transactions) from the outside world on their [REST API](Elements#the-rest-api),
+which they propagate throughout the Network for execution. The execution of a Transaction involves a set of verifications
+against any faults it may contain, then its inclusion in a [Block](Elements#blocks) that was proposed and validated by the Nodes
+[participating in a Consensus process](Tasks#participating-in-consensus). 
 
 Executing *any* kind of Transaction requires a non-negligible computational effort to be expended by the Nodes. This effort
 involves the consumption of time, computational power and electrical energy - real-world resources which cost real-world money.
 To compensate people who run Nodes on their machines, the Elrond Protocol dictates that Nodes will receive compensation for
-their work, paid in ERD. But the exact amount of real-world resources consumed by a Node to execute a Transaction is
-difficult to quantify, therefore an abstract unit called [Gas](Tasks#gas) is used instead, which is then used to calculate the amount
-of ERD received by Nodes as compensation for their work. Measuring computational effort in Gas instead of CPU cycles, Joules or
-the market price of hardware is a simplification, of course, but it is very useful and flexible. The exact amounts of Gas
-consumed by Nodes for the tasks it performs is described in the section [Gas consumed by
-operations](Tasks#gas-consumed-by-operatons).
+their work, paid in ERD. 
 
-In principle, executing a Transaction, would be a straightforward process, regardless of its type, but in practice, it is
-complicated by the fact that the Elrond Network is [sharded](Elements#sharding-briefly) (i.e. fragmented) in order to achieve higher
-efficiency. More specifically, Sharding affects the execution of Transactions due to [State Sharding](Elements#state-sharding), which
-separates and distributes the information required to execute Transactions across a carefully controlled number of Shards. As a
-direct consequence, information about the Accounts themselves is divided throughout the Network. And to execute Transactions, a
-Node requires information about both the Sender Account and Destination Account. But because a [Node is assigned to a single
-Shard](Elements#network-sharding) at a given moment in time, it might find itself in the situation where it must execute a [Cross-Shard
-Transaction](Tasks#executing-cross-shard-transactions), i.e. a Transaction where the Sender Account and Destination Account are
-located in *different Shards*. In contrast, Transactions where the Sender Account and Destination Account are located in the
-*same Shard* are called [Intra-Shard Transactions](Tasks#executing-intra-shard-transactions). It is important to remember that __the
-execution of any Transaction is always initiated by Nodes belonging to the Shard of the Sender Account__, regardless of the type
-of Transaction. This approach enables a relatively simple solution to the challenge posed by Cross-Shard Transactions, because
-the Nodes that initiate their execution already have half the required information: they have the Sender Account information by
-virtue of belonging to the Shard of the Sender Account.
+But the exact amount of real-world resources consumed by a Node to execute a Transaction is difficult to quantify. A solution to
+this problem, popular across many Blockchain platforms, is to use an abstract unit called [Gas](Tasks#gas) for quantifying
+computational effort. Gas is then used to calculate the amount of ERD received by Nodes as compensation for their work.
+Measuring computational effort in Gas instead of CPU cycles, Joules or the market price of hardware is a simplification, of
+course, but it is very useful and flexible. The exact amounts of Gas consumed by Nodes for the tasks it performs is described in
+the section [Gas consumed by operations](Tasks#gas-consumed-by-operatons).
 
-To keep the Transactions in a Block organized, they are grouped in [Miniblocks](Elements#miniblocks), which are lists of Transactions of
-the same type. For example, there are Miniblocks containing value-transferring Cross-Shard Transactions where the current Shard
-is the Source Shard, and there are Miniblocks containing SmartContract results from Cross-Shard Transactions where current Shard
-is the Destination Shard. See [Types of Miniblocks within a Block](Elements#types-of-miniblocks-within-a-block) for more details.
+In principle, executing a Transaction would be a straightforward process, regardless of its type, but in practice, it is
+complicated by the fact that the Elrond Network is [sharded](Elements#sharding-briefly) (i.e. fragmented) in order to achieve
+higher efficiency. More specifically, Sharding affects the execution of Transactions due to [State
+Sharding](Elements#state-sharding), which separates and distributes the information required to execute Transactions across a
+carefully controlled number of Shards. As a direct consequence, information about the Accounts themselves is divided throughout
+the Network. And to execute Transactions, a Node requires information about both the Sender Account and Destination Account. But
+because a [Node is assigned to a single Shard](Elements#network-sharding) at a given moment in time, it might find itself in the
+situation where it must execute a [Cross-Shard Transaction](Tasks#executing-cross-shard-transactions), i.e. a Transaction where
+the Sender Account and Destination Account are located in *different Shards*. In contrast, Transactions where the Sender Account
+and Destination Account are located in the *same Shard* are called [Intra-Shard
+Transactions](Tasks#executing-intra-shard-transactions). 
+
+It is important to remember that __the execution of any Transaction is always initiated by Nodes belonging to the Shard of the
+Sender Account__, regardless of the type of Transaction. This approach enables a relatively simple solution to the challenge
+posed by Cross-Shard Transactions, because the Nodes that initiate their execution already have half the required information:
+they have the Sender Account information by virtue of belonging to the Shard of the Sender Account.
+
+To keep the Blocks tidy and organized, Transactions they contain are grouped in [Miniblocks](Elements#miniblocks), which are
+lists of Transactions of the same type. For example, there are Miniblocks containing value-transferring Cross-Shard Transactions
+where the current Shard is the Source Shard, and there are Miniblocks containing SmartContract results from Cross-Shard
+Transactions where current Shard is the Destination Shard. See [Types of Miniblocks within a
+Block](Elements#types-of-miniblocks-within-a-block) for more details.
 
 As one would expect, Intra-Shard Transactions are easier to execute and will finalize earlier than Cross-Shard Transactions,
 which require extra steps. The Elrond Network aims to organize the Account Space in a way that minimizes the number of
@@ -138,12 +153,11 @@ Cross-Shard Transactions and maximizes the number of Intra-Shard Transactions. S
 types of Transactions are executed.
 
 
-
 #### Executing Intra-Shard Transactions 
 
-An Intra-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to the __same
-[Shard](Elements#shards-briefly)__. This is the simpler kind of Transaction to execute, as opposed to [executing Cross-Shard
-Transactions](Tasks#executing-cross-shard-transactions), which require extra steps.
+An Intra-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to the
+__same [Shard](Elements#shards-briefly)__. This is the simpler kind of Transaction to execute, as opposed to [executing
+Cross-Shard Transactions](Tasks#executing-cross-shard-transactions), which require extra steps.
 
 As emphasized in section [Executing Transactions](Tasks#executing-transactions), the execution of a Transaction is always initiated
 by Nodes that belong to the Shard of the Sender Account, regardless of the type of Transaction. Since an Intra-Shard
@@ -154,18 +168,18 @@ The steps of execution are as follows:
 
 1. [Certain Nodes](Tasks#the-nodes-that-participate-in-consensus) of the Shard begin the [Consensus
    process](Tasks#participating-in-consensus).
-1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the Intra-Shard Transaction. This
-   results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account and then added to the Destination Account.
+1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the Intra-Shard Transaction.
+   This results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account and then added to the
+   Destination Account.
 1. The rest of the Nodes in the Consensus group replicate the proposed Block from their own available information.
 1. If all Nodes in the Consensus group agree on the same resulting Block, then the Block is [notarized by the
    Metachain](Tasks#notarizing-blocks-on-the-metachain) and the Consensus process ends.
 1. Later, after some more Blocks have been notarized by the Metachain, the Block that contained the executed Intra-Shard
-   Transaction is declared [final](Elements#block-finality), which means that all the Transactions it contains are now final as well,
-   including the Intra-Shard Transaction discussed here.
+   Transaction is declared [final](Elements#block-finality), which means that all the Transactions it contains are now final as
+   well, including the Intra-Shard Transaction discussed here.
 
 Note that Intra-Shard Transactions are stored in [Miniblocks](Elements#miniblocks) within a [Block](Elements#blocks), separate from Cross-Shard
 Transactions (which are also stored in their own Miniblocks). See the linked sections for more details.
-
 
 
 #### Executing Cross-Shard Transactions 
@@ -382,6 +396,12 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 ### Detecting malicious activity
 *TODO*
+
+
+
+### The special case of Observer Nodes 
+*TODO*
+
 
 
 [//]: # (==============================================================)
