@@ -21,8 +21,9 @@ Nodes perform all the tasks required by the Elrond protocol:
   Network](Tasks#requesting-information-from-the-network))
 * they communicate constantly with each other and relay messages from one another, ensuring reliable and efficient peer-to-peer
   communication (see [Propagation of information](Tasks#propagation-of-information))
-* they constantly supervise each other, to detect any malicious activity as early as possible (see [Detecting malicious
-    activity](Tasks#detecting-malicious-activity)
+* they constantly supervise each other, to detect any accidental faults in processing or malicious activity as early as possible
+  (see [Ensuring tolerance to faults](Tasks#ensuring-tolerance-to-faults) and [Detecting malicious
+  activity](Tasks#detecting-malicious-activity)
 * *other tasks?*
 
 Because of the complicated tasks listed above must be performed reliably, in a reproducible manner and as efficient as
@@ -166,7 +167,7 @@ information required__.
 
 The steps of execution are as follows:
 
-1. [Certain Nodes](Tasks#the-nodes-that-participate-in-consensus) of the Shard begin the [Consensus
+1. [Certain Nodes](Tasks#the-nodes-chosen-for-consensus) of the Shard begin the [Consensus
    process](Tasks#participating-in-consensus).
 1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the Intra-Shard Transaction.
    This results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account and then added to the
@@ -197,7 +198,7 @@ process it separately in order to gain performance. To avoid this contradiction,
 executing Cross-Shard Transactions: they __execute the Cross-Shard Transaction in half__ inside the Shard of the Sender Account,
 then send a partial result to the Shard of the Destination Account for completion. The steps are as follows:
 
-1. [Certain Nodes](Tasks#the-nodes-that-participate-in-consensus) of the Shard begin the [Consensus
+1. [Certain Nodes](Tasks#the-nodes-chosen-for-consensus) of the Shard begin the [Consensus
    process](Tasks#participating-in-consensus).
 1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the half-executed Cross-Shard
    Transaction. This results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account, but __the sum is not
@@ -227,13 +228,9 @@ Transactions (which are also stored in their own Miniblocks). See the linked sec
 * ☐ *Describe how a Transaction with a SmartContract call looks like*
 * ☐ *Describe how a Transaction with a SmartContract deployment looks like*
 * ☐ *Connect this section with the Processor components*
-* ☐ *The SC is run by a VM*
-* ☐ *The VM is a specialized piece of software, dedicated to running SCs; it doesn't resemble VirtualBox or VMWare*
 * ☐ *The VM needs access to info such as Accounts, Blocks, Transactions etc because SCs might need such info*
 * ☐ *Describe here what any SC VM must be able to do: take specialized input, provide specialized output, meter the execution in
 		Gas units, provide "logs"*
-
-*TODO*
 
 A [Transaction](Elements#transactions) is usually a value-transferring process, with a relatively simple
 [execution](Tasks#executing-transactions), but there is a special kind of Transactions which, on top of transferring value, also
@@ -246,13 +243,39 @@ component dedicated to handling SmartContracts: the [Virtual Machine](VM).
 
 
 
+### Participating in Consensus 
+*TODO*
+
+Nodes of the Elrond Network append new [Blocks](Elements#blocks) to the [Blockchain](Elements#the-blockchain-briefly) with
+consistent regularity: put briefly, a new Block is produced and validated every [Round](Elements#the-round), regardless of how
+many [Transactions had to be executed](Tasks#executing-transactions) (this means that empty Blocks are also produced). Ideally,
+there will be one Block added to the Blockchain in each Round, although Nodes are built to [handle unexpected
+situations](Tasks#ensuring-tolerance-to-faults) where no [Block was produced in a Round](Tasks#handling-a-missing-block) or
+where *multiple* conflicting Blocks were accidentally produced in the same Round (see [Solving an apparent
+fork](Tasks#solving-an-apparent-fork)) due to severe connectivity issues.
+
+As also mentioned in section [Executing Transactions](Tasks#executing-transactions), 
+
+
+#### The Nodes chosen for Consensus 
+*TODO*
+
+
+#### Communication during Consensus 
+*TODO*
+
+
+#### Rewarding Nodes for work 
+*TODO*
+
+
+
 ### Producing Blocks 
 *TODO*
 
 
 #### Building a Block
 *TODO*
-
 
 
 
@@ -378,24 +401,20 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 
 
-### Participating in Consensus 
-*TODO*
-
-#### The Nodes that participate in Consensus 
-*TODO*
-
-
-#### Communication during Consensus 
-*TODO*
-
-
-#### Rewarding Nodes for work 
-*TODO*
-
-
-
 ### Detecting malicious activity
 *TODO*
+
+
+
+### Ensuring tolerance to faults
+*TODO*
+
+#### Handling a missing Block
+*TODO*
+
+#### Solving an apparent fork
+*TODO*
+
 
 
 
