@@ -17,6 +17,10 @@ output = """
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="../github-markdown-css/github-markdown.css">
         <style>
+            body {
+                    background-color: white;
+                    color: black;
+            }
             .markdown-body {
                     box-sizing: border-box;
                     min-width: 200px;

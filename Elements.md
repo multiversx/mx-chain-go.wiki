@@ -94,6 +94,7 @@ replies to info requests?*
 
 * ☐ *Hashing and signing*
 * ☐ *The bitmask of signers*
+* ☐ *Explain why Block Headers are processed individually, separate from the Block Body*
 * ☐ *Stored on the State, as part of the Blockchain*
 
 
