@@ -75,6 +75,7 @@ Not implemented yet.
 The endpoints in group `/vm-values` are used to interrogate deployed SmartContracts and retrieve values from them. All endpoints
 have the same behavior - the only difference between them is how they format the retrieved value and return it to the user.
 These endpoints are **only enabled for development purposes**, as they present an opportunity for Denial-of-Service attacks.
+Note that `/vm-values` (the group) is not an endpoint, so `GET /vm-values` will return `404 Not Found`.
 
 The JSON request accepted by any of the endpoints in this group has the following form:
 
