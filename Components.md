@@ -3,7 +3,10 @@
 
 [//]: # (--------------------------------)
 ### The REST API
-*TODO*
+
+The Node offers a REST endpoints which provide information about its current status and Network overview, as well as endpoints
+which accept requests to generate Transactions. A specific group of endpoints are used for debugging SmartContracts, and will
+not be enabled in production Nodes connected to the Network.
 
 #### REST Endpoint Group: `/node`
 The endpoints in group `/node` provide status information about the Node itself. Note that `/node` (the group) is not an endpoint, so `GET /node` will return `404 Not
