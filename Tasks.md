@@ -400,13 +400,41 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 * ☐ *Resolvers: they send a reply back directly to the requesting Peer (the PeerID is in the Message containing the initial request)*
 
 
+### Ensuring tolerance to faults and malice
+* ☐ *Faults: storage*
+* ☐ *Faults: network disconnect*
+* ☐ *Faults: slow / unstable network*
+* ☐ *Faults: missing information*
+* ☐ *Faults: lying Peers*
+* ☐ *Reliance on the Metachain*
+* ☐ *Metachain is more resilient and faster*
+* ☐ *Metachain is impervious to forks, unless completely commandeered - very difficult due to shuffling*
 
-### Detecting malicious activity
-*TODO*
+
+The Node is designed to behave properly in adverse situations, such as malicious Peers, missing information, weak connectivity
+and even forks in the Blockchain or a commandeered Consensus group. Most of these situations are naturally handled in the
+Protocol itself, mostly due to the resilience-first design of the Metachain and how the Nodes in Shards use the information
+stored in it.
+
+Architecture-wise, the features described here are implemented in the Interceptors (package `process/interceptors`) and in the
+Sync mechanism (package `process/sync`).
+
+#### Filters in the Interceptors
+* ☐ *Interceptors discard invalid Transactions - what's an invalid Transaction?*
+* ☐ *Interceptors discard Blocks that don't have the correct signatures for their round*
+
+Upon receiving a Shard Block header through Gossip, the Node will reject it for any of the following reasons:
+* The Block header has already been blacklisted in the past (method `HdrInterceptorProcessor.Validate()` in
+    `process/interceptors/processor/hdrInterceptorProcessor.go`)
+* The Block header does not belong to the Shard to which the Node belongs (method `InterceptedHeader.processFields()` in
+    `process/block/interceptedBlocks/interceptedBlockHeader.go`)
+* The Block header contains a randomness source that has not been signed by the known Consensus Leader of the Round and Shard
+    specified in the Block header
+* *TODO*
 
 
 
-### Ensuring tolerance to faults
+
 *TODO*
 
 #### Handling a missing Block
@@ -414,6 +442,12 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 #### Solving an apparent fork
 *TODO*
+
+
+
+### Detecting malicious activity
+*TODO*
+
 
 
 
