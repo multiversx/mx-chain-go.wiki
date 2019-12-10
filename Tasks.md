@@ -384,8 +384,8 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 ##### Transactions 
 ##### Unsigned Transactions 
-##### Block headers 
-##### Block header nonces 
+##### Block Headers 
+##### Block Header Nonces 
 
 
 
@@ -416,21 +416,42 @@ and even forks in the Blockchain or a commandeered Consensus group. Most of thes
 Protocol itself, mostly due to the resilience-first design of the Metachain and how the Nodes in Shards use the information
 stored in it.
 
+A critical aspect of the stability of the Network is to avoid adding incorrect or maliciously crafted Blocks to the Blockchain.
+Correct Blocks are produced by a Consensus group that has majority of at least two-thirds of the Nodes acting honestly. But a
+malicious actor may try to determine the Nodes to accept a crafted Block by broadcasting its Block Header throughout a Shard. A
+lot of effort went into building mechanisms that protect the Node against such Blocks.
+
 Architecture-wise, the features described here are implemented in the Interceptors (package `process/interceptors`) and in the
 Sync mechanism (package `process/sync`).
 
 #### Filters in the Interceptors
-* ☐ *Interceptors discard invalid Transactions - what's an invalid Transaction?*
-* ☐ *Interceptors discard Blocks that don't have the correct signatures for their round*
 
-Upon receiving a Shard Block header through Gossip, the Node will reject it for any of the following reasons:
-* The Block header has already been blacklisted in the past (method `HdrInterceptorProcessor.Validate()` in
+The first line of defense against accepting an invalid or malicious Block are the Interceptors, specifically the Header Block
+Interceptor, which performs the verifications described below upon receiving a Block Header through Gossip. This preliminary
+verification relies on the fact that every Node in a Shard can deterministically calculate which Nodes of the Shard were part of
+the Consensus group in the Round specified by the Block, and can also determine which Node was the Consensus Leader (i.e. the
+one which proposed the Block). 
+
+The Block Header Interceptor will reject the Block Header for any of the following reasons:
+
+* The Block Header has already been blacklisted in the past (method `HdrInterceptorProcessor.Validate()` in
     `process/interceptors/processor/hdrInterceptorProcessor.go`)
-* The Block header does not belong to the Shard to which the Node belongs (method `InterceptedHeader.processFields()` in
+* The Block Header does not belong to the Shard to which the Node belongs (method `InterceptedHeader.processFields()` in
     `process/block/interceptedBlocks/interceptedBlockHeader.go`)
-* The Block header contains a randomness source that has not been signed by the known Consensus Leader of the Round and Shard
-    specified in the Block header
-* *TODO*
+* The Block Header contains a randomness source that has not been signed by the known Consensus Leader of the Round and Shard
+    which were specified in the Block Header (method `InterceptedHeader.CheckValidity()` in
+    `process/block/interceptedBlocks/interceptedBlockHeader.go`)
+* The Block Header contains a signature that does not belong to the known Consensus Leader of the Round and Shard specified in
+    the Block Header (method `InterceptedHeader.CheckValidity()` in `process/block/interceptedBlocks/interceptedBlockHeader.go`)
+* The Block Header contains an aggregated signature that does not match the signatures of the Nodes known to have formed the
+    Consensus group of the Round and Shard specified by the Block Header (method `headerSigVerifier.verifySig()` in
+    `process/block/interceptedBlocks/common.go`, and called in `InterceptedHeader.CheckValidity()` mentioned above)
+
+Once a Block Header passes the validation checks above, it is sent to the Sync mechanism, which must determine whether to accept
+this Block as valid not only on its own, but in the greater context of the previous Blocks and the Metachain.
+
+
+#### The Sync mechanism
 
 
 
