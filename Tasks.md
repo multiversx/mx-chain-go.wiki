@@ -421,18 +421,41 @@ Correct Blocks are produced by a Consensus group that has majority of at least t
 malicious actor may try to determine the Nodes to accept a crafted Block by broadcasting its Block Header throughout a Shard. A
 lot of effort went into building mechanisms that protect the Node against such Blocks.
 
-Architecture-wise, the features described here are implemented in the Interceptors (package `process/interceptors`) and in the
-Sync mechanism (package `process/sync`).
+These sections will first describe how Blockchain correctness is implemented for Shard Blockchains. Later, the Metachain will be
+discussed as well.
+
+Architecture-wise, the features described here are implemented in the Block Header Interceptor (package `process/interceptors`) and in the
+Sync mechanism (package `process/sync`). The interaction between these two components is as follows:
+1. The Node receives Block Headers from the Network, either through Gossip or by request
+1. The newly received Block Header is preliminarily validated by the Block Header Interceptor (described below; mostly checks of
+   integrity and authenticity)
+1. After the preliminary validation, the Block Header is saved into the `headers` Cacher of the `HdrInterceptorProcessor` struct
+1. The Cacher will notify the components listening on it that a Block Header has been saved into it; one component listening on
+   the Cacher owned by the `HdrInterceptorProcessor` is the `ShardBootstrap`, the entry point into the Sync mechanism
+   (`process/sync/shardblock.go`)
+1. The `ShardBootstrap` will react to any Block Header added to the aforementioned Cacher by registering the Block Header into
+   its `forkDetector` (see function `processReceivedHeader()` in `process/sync/baseSync.go`)
+1. The `forkDetector` must determine whether each received Block Header fits onto the Blockchain (according to the information
+   held by the Node) and whether a choice must be made between conflicting Blocks
+1. Based on information from the `forkDetector`, the `ShardBootstrap` must choose whether to accept or reject the Block Header
+   (and which of the potentially conflicting Block Headers should be accepted)
 
 #### Filters in the Interceptors
 
-The first line of defense against accepting an invalid or malicious Block are the Interceptors, specifically the Header Block
+The first line of defense against accepting an invalid or malicious Block are the Interceptors, specifically the Block Header
 Interceptor, which performs the verifications described below upon receiving a Block Header through Gossip. This preliminary
 verification relies on the fact that every Node in a Shard can deterministically calculate which Nodes of the Shard were part of
 the Consensus group in the Round specified by the Block, and can also determine which Node was the Consensus Leader (i.e. the
 one which proposed the Block). 
 
-The Block Header Interceptor will reject the Block Header for any of the following reasons:
+Calculating the entire Consensus group for any given Round is possible because the randomness source is the hash of the last
+"correct" Block, signed by the Leader of the Consensus group (is this correct in detail?). This randomness source has three
+important properties: (1) it cannot be made available to the next Consensus group until the current Consensus process ends, (2)
+it is deterministic and known by every Node without requiring a randomness beacon and (3) it is available in the future without
+requiring extra storage.
+
+The Block Header Interceptor will use both the information present in the Block Header and information about the Consensus
+groups in the past to evaluate the Block Header. Thus it will reject the received Block Header for any of the following reasons:
 
 * The Block Header has already been blacklisted in the past (method `HdrInterceptorProcessor.Validate()` in
     `process/interceptors/processor/hdrInterceptorProcessor.go`)
@@ -448,10 +471,31 @@ The Block Header Interceptor will reject the Block Header for any of the followi
     `process/block/interceptedBlocks/common.go`, and called in `InterceptedHeader.CheckValidity()` mentioned above)
 
 Once a Block Header passes the validation checks above, it is sent to the Sync mechanism, which must determine whether to accept
-this Block as valid not only on its own, but in the greater context of the previous Blocks and the Metachain.
+this Block as valid not only on its own, but also in the greater context of the previous Blocks and the Metachain. This happens in
+the following steps:
 
 
 #### The Sync mechanism
+
+* runs in the background
+* periodically performs checks to see if the Node is synchronized
+* synchronized = the Node has the correct Block for the current Round (describe conditions for synchronization)
+* if not synchronized, request Block Headers
+* all Block Headers received on the Block Header Interceptor (through Gossip or by request) are added to the Shard Fork
+    Detector's register for resolution
+* most forks are short and trivial, and are resolved easily:
+* * of two Blocks with the same Nonce, the one created in the earlier Round is the correct one
+* * of two Blocks with the same Nonce and created in the same Round (two accidental Consensus groups in the same Round), the
+    Block with the lowest hash is chosen as "correct"
+* longer forks are resolved by inspecting the Metachain, which contains the reference Block hashes (Blocks notarized by the
+    Metachain are always "correct")
+
+
+The Shard Fork Detector declares that a fork has occurred, i.e. there are conflicting Blocks for the same Nonce, if the
+following conditions are met:
+1. The fork is "necessary", due to ... (stuck Consensus etc)
+1. 
+
 
 
 
