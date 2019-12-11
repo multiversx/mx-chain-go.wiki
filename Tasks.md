@@ -443,18 +443,24 @@ Sync mechanism (package `process/sync`). The interaction between these two compo
 #### Filters in the Interceptors
 
 The first line of defense against accepting an invalid or malicious Block are the Interceptors, specifically the Block Header
-Interceptor, which performs the verifications described below upon receiving a Block Header through Gossip. This preliminary
-verification relies on the fact that every Node in a Shard can deterministically calculate which Nodes of the Shard were part of
-the Consensus group in the Round specified by the Block, and can also determine which Node was the Consensus Leader (i.e. the
-one which proposed the Block). 
+Interceptor, which performs the verifications described below upon receiving a Block Header through Gossip or by request of the
+Node itself. This preliminary verification also authenticates the Block Header, a step which relies on the fact that every Node
+in a Shard can deterministically calculate which Nodes of the Shard were part of the Consensus group in the Round specified by
+the Block, and can also determine which Node was the Consensus Leader (i.e. the one which proposed the Block). 
 
-Calculating the entire Consensus group for any given Round is possible because the randomness source is the hash of the last
-"correct" Block, signed by the Leader of the Consensus group (is this correct in detail?). This randomness source has three
-important properties: (1) it cannot be made available to the next Consensus group until the current Consensus process ends, (2)
-it is deterministic and known by every Node without requiring a randomness beacon and (3) it is available in the future without
-requiring extra storage.
+Calculating the entire Consensus group for any given Round is possible in the Elrond Network because of how the randomness
+source for Consensus selection is calculated: every Block stores a randomness source, calculated as the previous randomness
+source signed with the BLS key of the Consensus Leader; the initial randomness source is provided by the Genesis Block
+arbitrarily. But to select a Consensus, this randomness source is firstly transformed by concatenating with the current Round
+index, then hashing the result. This hash is used as the ephemeral randomness source to select the Consensus group for the
+current Round and is not stored on the Block. During the Consensus of the current Round, the Leader signs the randomness
+source found in the previous Block and stores it on the Block.
 
-The Block Header Interceptor will use both the information present in the Block Header and information about the Consensus
+This randomness source has three important properties: (1) it cannot be made available to the next Consensus group until the
+current Consensus process ends, (2) it is deterministic and known by every Node without requiring a randomness beacon and (3) it
+is unique in each Round.
+
+The Block Header Interceptor will use both the information present in the Block Header itself and information about the Consensus
 groups in the past to evaluate the Block Header. Thus it will reject the received Block Header for any of the following reasons:
 
 * The Block Header has already been blacklisted in the past (method `HdrInterceptorProcessor.Validate()` in
@@ -471,8 +477,7 @@ groups in the past to evaluate the Block Header. Thus it will reject the receive
     `process/block/interceptedBlocks/common.go`, and called in `InterceptedHeader.CheckValidity()` mentioned above)
 
 Once a Block Header passes the validation checks above, it is sent to the Sync mechanism, which must determine whether to accept
-this Block as valid not only on its own, but also in the greater context of the previous Blocks and the Metachain. This happens in
-the following steps:
+this Block as valid not only on its own, but also in the greater context of the previous Blocks and the Metachain. 
 
 
 #### The Sync mechanism
@@ -487,8 +492,7 @@ the following steps:
 * * of two Blocks with the same Nonce, the one created in the earlier Round is the correct one
 * * of two Blocks with the same Nonce and created in the same Round (two accidental Consensus groups in the same Round), the
     Block with the lowest hash is chosen as "correct"
-* longer forks are resolved by inspecting the Metachain, which contains the reference Block hashes (Blocks notarized by the
-    Metachain are always "correct")
+* longer forks are resolved by inspecting the Metachain: Blocks notarized by the Metachain are always "correct"
 
 
 The Shard Fork Detector declares that a fork has occurred, i.e. there are conflicting Blocks for the same Nonce, if the
@@ -497,6 +501,7 @@ following conditions are met:
 1. 
 
 
+#### Tolerance to faults and malice in the Metachain
 
 
 
