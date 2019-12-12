@@ -418,23 +418,25 @@ stored in it.
 
 A critical aspect of the stability of the Network is to avoid adding incorrect or maliciously crafted Blocks to the Blockchain.
 Correct Blocks are produced by a Consensus group that has majority of at least two-thirds of the Nodes acting honestly. But a
-malicious actor may try to determine the Nodes to accept a crafted Block by broadcasting its Block Header throughout a Shard. A
-lot of effort went into building mechanisms that protect the Node against such Blocks.
+malicious actor may try to determine the Nodes of a Shard to accept a crafted Block by broadcasting its Block Header throughout
+the Shard. A lot of effort went into building mechanisms that protect the Node against such Blocks.
 
 These sections will first describe how Blockchain correctness is implemented for Shard Blockchains. Later, the Metachain will be
 discussed as well.
 
 Architecture-wise, the features described here are implemented in the Block Header Interceptor (package `process/interceptors`) and in the
-Sync mechanism (package `process/sync`). The interaction between these two components is as follows:
+Sync mechanism (package `process/sync`). The interaction between these two components happens as follows:
+
 1. The Node receives Block Headers from the Network, either through Gossip or by request
-1. The newly received Block Header is preliminarily validated by the Block Header Interceptor (described below; mostly checks of
-   integrity and authenticity)
-1. After the preliminary validation, the Block Header is saved into the `headers` Cacher of the `HdrInterceptorProcessor` struct
-1. The Cacher will notify the components listening on it that a Block Header has been saved into it; one component listening on
-   the Cacher owned by the `HdrInterceptorProcessor` is the `ShardBootstrap`, the entry point into the Sync mechanism
-   (`process/sync/shardblock.go`)
-1. The `ShardBootstrap` will react to any Block Header added to the aforementioned Cacher by registering the Block Header into
-   its `forkDetector` (see function `processReceivedHeader()` in `process/sync/baseSync.go`)
+1. The newly received Block Header is preliminarily validated by the Block Header Interceptor for integrity and authenticity
+1. After the preliminary validation done by the Interceptor, the Block Header is saved into a caching component (Cacher) owned
+   by the Interceptor (see the `headers` Cacher of the `HdrInterceptorProcessor` struct in
+   `process/interceptors/processor/hdrInterceptorProcessor.go`)
+1. The Cacher will notify the components listening to its storage that a Block Header has been saved into it; one component
+   listening on the Cacher owned by the `HdrInterceptorProcessor` is the `ShardBootstrap`, the entry point into the Sync
+   mechanism (`process/sync/shardblock.go`)
+1. The `ShardBootstrap` will react to any Block Header added to the aforementioned Cacher by adding the newly received Block
+   Header into its `forkDetector` for analysis (see function `processReceivedHeader()` in `process/sync/baseSync.go`)
 1. The `forkDetector` must determine whether each received Block Header fits onto the Blockchain (according to the information
    held by the Node) and whether a choice must be made between conflicting Blocks
 1. Based on information from the `forkDetector`, the `ShardBootstrap` must choose whether to accept or reject the Block Header
@@ -443,27 +445,23 @@ Sync mechanism (package `process/sync`). The interaction between these two compo
 #### Filters in the Interceptors
 
 The first line of defense against accepting an invalid or malicious Block are the Interceptors, specifically the Block Header
-Interceptor, which performs the verifications described below upon receiving a Block Header through Gossip or by request of the
-Node itself. This preliminary verification also authenticates the Block Header, a step which relies on the fact that every Node
-in a Shard can deterministically calculate which Nodes of the Shard were part of the Consensus group in the Round specified by
-the Block, and can also determine which Node was the Consensus Leader (i.e. the one which proposed the Block). 
+Interceptor, which verifies the integrity and authenticity of a received Block Header. While integrity is easy to verify, the
+authenticity of the Block Header requires knowledge of the Consensus group that produced it. Retrieving this knowledge
+relies on the fact that every Node in a Shard can deterministically calculate which Nodes of the Shard were part of the
+Consensus group in the Round specified by the Block, and can also determine which Node was the Consensus Leader (i.e. the one
+which proposed the Block). 
 
 Calculating the entire Consensus group for any given Round is possible in the Elrond Network because of how the randomness
-source for Consensus selection is calculated: every Block stores a randomness source, calculated as the previous randomness
-source signed with the BLS key of the Consensus Leader; the initial randomness source is provided by the Genesis Block
-arbitrarily. But to select a Consensus, this randomness source is firstly transformed by concatenating with the current Round
-index, then hashing the result. This hash is used as the ephemeral randomness source to select the Consensus group for the
-current Round and is not stored on the Block. During the Consensus of the current Round, the Leader signs the randomness
-source found in the previous Block and stores it on the Block.
-
-This randomness source has three important properties: (1) it cannot be made available to the next Consensus group until the
-current Consensus process ends, (2) it is deterministic and known by every Node without requiring a randomness beacon and (3) it
-is unique in each Round.
+source for Consensus selection is calculated, described in detail in [this Medium
+post](https://medium.com/elrondnetwork/elrond-improvement-change-in-consensus-and-randomness-source-d764a3fad35).  This
+randomness source has three important properties: (1) it cannot be made available to the next Consensus group until the current
+Consensus process ends, (2) it is deterministic and known by every Node without requiring a randomness beacon and (3) it is
+unique in each Round.
 
 The Block Header Interceptor will use both the information present in the Block Header itself and information about the Consensus
 groups in the past to evaluate the Block Header. Thus it will reject the received Block Header for any of the following reasons:
 
-* The Block Header has already been blacklisted in the past (method `HdrInterceptorProcessor.Validate()` in
+* The Block Header has already been blacklisted in the past (*how?*) (method `HdrInterceptorProcessor.Validate()` in
     `process/interceptors/processor/hdrInterceptorProcessor.go`)
 * The Block Header does not belong to the Shard to which the Node belongs (method `InterceptedHeader.processFields()` in
     `process/block/interceptedBlocks/interceptedBlockHeader.go`)
@@ -472,54 +470,87 @@ groups in the past to evaluate the Block Header. Thus it will reject the receive
     `process/block/interceptedBlocks/interceptedBlockHeader.go`)
 * The Block Header contains a signature that does not belong to the known Consensus Leader of the Round and Shard specified in
     the Block Header (method `InterceptedHeader.CheckValidity()` in `process/block/interceptedBlocks/interceptedBlockHeader.go`)
+* The Block Header references an incorrect previous Block (**add code link**)
 * The Block Header contains an aggregated signature that does not match the signatures of the Nodes known to have formed the
     Consensus group of the Round and Shard specified by the Block Header (method `headerSigVerifier.verifySig()` in
     `process/block/interceptedBlocks/common.go`, and called in `InterceptedHeader.CheckValidity()` mentioned above)
 
-Once a Block Header passes the validation checks above, it is sent to the Sync mechanism, which must determine whether to accept
-this Block as valid not only on its own, but also in the greater context of the previous Blocks and the Metachain. 
+Once a Block Header passes the validation checks above, it is sent to the Sync mechanism via the `headers` Cacher owned by
+`ShardBootstrap` (mentioned in the previous section). The Sync mechanism must now determine whether to accept this Block as
+valid not only on its own, but also in the greater context of the previous Blocks and the Metachain. 
 
 
 #### The Sync mechanism
 
-* runs in the background
-* periodically performs checks to see if the Node is synchronized
-* synchronized = the Node has the correct Block for the current Round (describe conditions for synchronization)
-* if not synchronized, request Block Headers
-* all Block Headers received on the Block Header Interceptor (through Gossip or by request) are added to the Shard Fork
-    Detector's register for resolution
 * most forks are short and trivial, and are resolved easily:
-* * of two Blocks with the same Nonce, the one created in the earlier Round is the correct one
-* * of two Blocks with the same Nonce and created in the same Round (two accidental Consensus groups in the same Round), the
+* * of two Blocks with the same Nonce, the one created in the earlier Round is the correct one (will be changed in the future to
+    "longest chain is most correct", due to k-finality also being applied in Shards)
+* * of two Blocks with the same Nonce and created in the same Round (produced by two cloned Leaders in the same Consensus), the
     Block with the lowest hash is chosen as "correct"
 * longer forks are resolved by inspecting the Metachain: Blocks notarized by the Metachain are always "correct"
 
+The Sync mechanism is a critical component of the Node which ensures that every Node has up-to-date information from Network and
+the Node's currently stored Blockchain is complete and correct. It is also responsible for triggering requests for missing
+information and for ensuring correctnes in case of conflicting information.
 
-The Shard Fork Detector declares that a fork has occurred, i.e. there are conflicting Blocks for the same Nonce, if the
-following conditions are met:
-1. The fork is "necessary", due to ... (stuck Consensus etc)
-1. 
+For Nodes assigned to Shards, the Sync mechanism is implemented in the `ShardBootstrap` structure (file
+`process/sync/shardblock.go`). When a Node is started, the method `ShardBootstrap.StartSync()` is called, which launches a
+go-routine that regularily verifies the synchronization state of the Node (currently, every 5 milliseconds), and if the Node is
+out-of-sync, missing Blocks will be requested and any forks will be resolved. This all happens in the method
+`baseBootstrap.syncBlock()`.
+
+Detecting desynchronization is the first task of the method `baseBootstrap.syncBlock()`. This is done in the method
+`baseBootstrap.ShouldSync()`, and can be summarized as having the latest correct Block for the current Round. To verify this, the
+method starts by verifying if the current Round number is different than the number of the Round of last synchronization check
+(`boot.roundIndex`). Then, the `forkDetector` is invoked to analyze whether there are forks in the Block Headers known to it
+(which were provided by the Block Header Interceptor, see the previous section). If there are no forks, the Node simply needs to
+have all the Blocks up to the current Round (this check always passes for Nodes that were in Consensus). But if the
+`forkDetector` detects a fork among the received Block Headers, it must also be determined if the Node finds itself on the
+"correct" side of the fork or on the "incorrect" one. Being on the "correct" side of the fork implies no further action, but
+being on the "incorrect" side implies the need for for a roll-back to the last known "correct" state of the Blockchain
+(performed after returning from `baseBootstrap.ShouldSync()` back to `baseBootstrap.syncBlock()`).
+
+After finishing fork detection (and eventual roll-backs), the method `baseBootstrap.ShouldSync()` must continue the
+synchronization process by requesting missing Block Headers from the Network, processing them and commiting them to the
+Blockchain in its local storage.
+
+Once the synchronization process ends, it will be no longer required during the current Round: all calls to
+`baseBootstrap.ShouldSync()` will return `false`.
+
+##### Fork resolution
+
+The `forkDetector` (structure `baseForkDetector` in `process/sync/baseForkDetector.go`) is responsible for detecting conflicts
+among received Block Headers and must determine which Block should be accepted in case of a conflict.
+
+Most forks are short and trivial, and naturally appear as a result of network latency or disconnections.
+
+1. If the Node receives the Block Headers of two different Blocks but which have the same Nonce, produced in different Rounds,
+   it means that for some reason a Consensus group could not propagate its correctly produced Block fast enough through the Shard, so
+   after the Round expired, a new Consensus has produced another Block instead (same Nonce, different Round). But after some
+   time the first Block arrives at the Node, creating a conflict. In this case, the `forkDetector` will choose the first Block
+   to be correct (earliest Round for the same Nonce). This is subject to change, though, and this criterion will be replaced
+   with The Longest Chain criterion, because the k-finality principle also applies to Shard Blockchains.
+1. If the Node receives the Block Headers of two Blocks with the same Nonce, produced by the same Consensus group in the same
+   Round, it means that the Leader is not a single Node, but a cloned one (two machines using the same BLS key, selected to be
+   Leader of Consensus). In this case, they will produce very similar Blocks (might even contain the same Transactions), but due
+   to network latencies, the Leaders will receive the signatures from the rest of the Consensus group in varying order. Even if
+   they receive enought signatures, differences in the order in which the Leader clones received the signatures is enough to
+   produce Blocks with different hashes. Since these Blocks are functionally identical, they are both correct, but the Block
+   with the numerically lowest hash will be chosen as "correct" of the two.
+
+For other cases, the `forkDetector` will rely on the Metachain to determine "correct" Blocks, based on the k-finality principle.
+Note that the implementation of the `forkDetector` is currently in development, and will change once a new component will be
+finalized (the `BlockTracker` component).
 
 
 #### Tolerance to faults and malice in the Metachain
 
+The Metachain is far less vulnerable to forks, due to the configured size of the Consensus group, which is the entire Metashard.
+Moreover, the Consensus has been made stricter and requires the signatures of 3/4 + 1 of the Nodes in Consensus to be considered
+valid, as opposed to 2/3 + 1 in Shards.
 
-
-*TODO*
-
-#### Handling a missing Block
-*TODO*
-
-#### Solving an apparent fork
-*TODO*
-
-
-
-### Detecting malicious activity
-*TODO*
-
-
-
+Still, trivial forks may appear due to network latencies, which are resolved by applying the same Longest Chain principle. Fork
+resolution on the Metachain is in development.
 
 
 ### The special case of Observer Nodes 
