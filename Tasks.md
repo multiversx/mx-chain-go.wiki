@@ -473,13 +473,6 @@ valid not only on its own, but also in the greater context of the previous Block
 
 #### The Sync mechanism
 
-* most forks are short and trivial, and are resolved easily:
-* * of two Blocks with the same Nonce, the one created in the earlier Round is the correct one (will be changed in the future to
-    "longest chain is most correct", due to k-finality also being applied in Shards)
-* * of two Blocks with the same Nonce and created in the same Round (produced by two cloned Leaders in the same Consensus), the
-    Block with the lowest hash is chosen as "correct"
-* longer forks are resolved by inspecting the Metachain: Blocks notarized by the Metachain are always "correct"
-
 The Sync mechanism is a critical component of the Node which ensures that every Node has up-to-date information from Network and
 the Node's currently stored Blockchain is complete and correct. It is also responsible for triggering requests for missing
 information and for ensuring correctnes in case of conflicting information.
