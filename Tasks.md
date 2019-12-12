@@ -545,11 +545,6 @@ When the majority of a Shard has been compromised during an Epoch, a remaining h
 Fisherman challenge to the Metashard. This process is currently in development.
 
 
-### The special case of Observer Nodes 
-*TODO*
-
-
-
 [//]: # (==============================================================)
 [//]: # (==============================================================)
 &nbsp;
