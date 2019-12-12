@@ -531,9 +531,6 @@ finalized (the `BlockTracker` component).
 #### Tolerance to faults and malice in the Metachain
 
 The Metachain is far less vulnerable to forks, due to the configured size of the Consensus group, which is the entire Metashard.
-Moreover, the Consensus has been made stricter and requires the signatures of 3/4 + 1 of the Nodes in Consensus to be considered
-valid, as opposed to 2/3 + 1 in Shards.
-
 Still, trivial forks may appear due to network latencies, which are resolved by applying the same Longest Chain principle. Fork
 resolution on the Metachain is in development.
 
