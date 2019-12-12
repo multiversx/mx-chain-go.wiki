@@ -401,15 +401,6 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 
 ### Ensuring tolerance to faults and malice
-* ☐ *Faults: storage*
-* ☐ *Faults: network disconnect*
-* ☐ *Faults: slow / unstable network*
-* ☐ *Faults: missing information*
-* ☐ *Faults: lying Peers*
-* ☐ *Reliance on the Metachain*
-* ☐ *Metachain is more resilient and faster*
-* ☐ *Metachain is impervious to forks, unless completely commandeered - very difficult due to shuffling*
-
 
 The Node is designed to behave properly in adverse situations, such as malicious Peers, missing information, weak connectivity
 and even forks in the Blockchain or a commandeered Consensus group. Most of these situations are naturally handled in the
@@ -551,6 +542,16 @@ valid, as opposed to 2/3 + 1 in Shards.
 
 Still, trivial forks may appear due to network latencies, which are resolved by applying the same Longest Chain principle. Fork
 resolution on the Metachain is in development.
+
+
+#### Protecting agains a Shard takeover
+
+The primary defense against Shard takeover and malicious collusion among Nodes is the Shard-Shuffling mechanism, which moves a
+proportion of the Nodes in a Shard to other Shards, randomly, while bringing in Nodes from different Shards. This process
+happens at the beginning of a new Epoch. This process is currently in development.
+
+When the majority of a Shard has been compromised during an Epoch, a remaining honest Node may detect this issue and send a
+Fisherman challenge to the Metashard. This process is currently in development.
 
 
 ### The special case of Observer Nodes 
