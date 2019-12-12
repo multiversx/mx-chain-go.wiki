@@ -520,7 +520,8 @@ Most forks are short and trivial, and naturally appear as a result of network la
    after the Round expired, a new Consensus has produced another Block instead (same Nonce, different Round). But after some
    time the first Block arrives at the Node, creating a conflict. In this case, the `forkDetector` will choose the first Block
    to be correct (earliest Round for the same Nonce). This is subject to change, though, and this criterion will be replaced
-   with The Longest Chain criterion, because the k-finality principle also applies to Shard Blockchains.
+   with The Longest Chain criterion once development progresses, because the k-finality principle also applies to Shard
+   Blockchains.
 1. If the Node receives the Block Headers of two Blocks with the same Nonce, produced by the same Consensus group in the same
    Round, it means that the Leader is not a single Node, but a cloned one (two machines using the same BLS key, selected to be
    Leader of Consensus). In this case, they will produce very similar Blocks (might even contain the same Transactions), but due
