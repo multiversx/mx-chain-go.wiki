@@ -108,27 +108,35 @@ Return the requested value from the SmartContract by treating it as an integer. 
 Return the entire output produced by the Virtual Machine after executing the requested SmartContract function.
 
 
+### libp2p 
+The Node relies on the libp2p library (https://github.com/libp2p/go-libp2p) for its P2P communication needs, which we wrapped in
+the package `p2p/libp2p`. The file `p2p/p2p.go` contains the [Messenger](Components#the-messenger) interface, implemented in
+`p2p/libp2p/netMessenger.go` on the functionality of `libp2p`.
+
+Low-level communication handled by the libp2p library is automatically encrypted and authenticated by the library itself. The
+only piece of information provided to libp2p to generate its internal signing private key happens in functions
+`NetworkComponentsFactory()` and `createNetMessenger()` in the file `cmd/node/factory/structs.go`.
+
+A higher-level authentication between Nodes is being developed, which is designed to create a mapping between the internal
+libp2p peer ID, the Node's BLS public key (also used to sign Blocks) and the Shard of the Node.
+
+
+
 [//]: # (--------------------------------)
 ### The Messenger
-*TODO*
+The Messenger is the component that handles all the P2P communication. It is an interface, defined in the file `p2p/p2p.go`. The
+actual functionality is provided by [libp2p](Components#libp2p), and the libp2p-specific implementation of the Messenger
+interface is found in `p2p/libp2p/netMessenger.go`.
 
+The Messenger relies on libp2p's Topic functionality extensively, effectively creating multiple abstract messaging networks,
+isolated from one another, on top of the physical Network. Nodes will register themselves to a multitude of predefined
+[Topics](Elements#topics), corresponding to intra-Shard or cross-Shard transmission of various data types such as Transactions
+and Block Headers.
 
-[//]: # (--------------------------------)
-### Interceptors
-
-* ☐ *Interceptors: Interceptors listen to channels based on the topology of the Network - there is a Topic & Interceptor for each
-  pair of sender-receiver Shards*
-* ☐ *Interceptors: there are dedicated Interceptors on consensus-specific topics*
-
-An Interceptor is the component that reacts to the arrival of a [Message](Elements#the-message) on a specific [Topic](Elements#topics).
-The main role of Interceptors is to add incoming information from the Network into the [Data Pool](Components#the-data-pool). Note
-that Interceptors **do not react to all Messages**: they only react to [valid Messages](Elements#a-valid-message) and to Message
-that arrive on [Topics of interest](Home#topics-of-interest-for-a-node). This means that no Interceptor will react to
-invalid or uninteresting Messages - such Messages will be automatically dropped.
-
-Because Messages are [propagated through the Network](Home#propagation-of-information) in a [peer-to-peer](Elements#libp2p) manner,
-Interceptors are invoked by the [Messenger](Components#the-messenger). This means that Interceptors must implement the interface
-`p2p.MessageProcessor`:
+The most important part of the Messenger is its `RegisterMessageProcessor()` method, which the Node uses to register a handler
+to be invoked when a Message arrives on an individual Topic. [Interceptors](Components#interceptors) and
+[Resolvers](Components#resolvers) are registered using this method. For this reason, Interceptors and Resolvers must implement
+the `p2p.MessageProcessor` interface:
 
 ```go
 type MessageProcessor interface {
@@ -136,11 +144,79 @@ type MessageProcessor interface {
 }
 ```
 
-The function `Interceptor.ProcessReceivedMessage()` must therefore perform all the handling required.
+The Messenger interface defines methods for both [P2P gossiping](Components#p2p-gossip) and [P2P direct
+messages](Components#p2p-direct-messages), with details below. For a higher-level overview of Gossiping and Direct Messaging,
+see the sections [Gossip](Tasks#gossip) and [Direct Messages](Tasks#direct-messages) respectively.
 
-*Where in the source code are Messages dropped due to being invalid or having uninteresting Topics?*
+Cross-shard communication is cleanly handled without extra functionality, by simply defining Topics for both intra-Shard and cross-Shard
+Messages. The same code handles both - Interceptors and Resolvers are Sharding-agnostic (almost; see [Communicating with the
+Metachain](Tasks#communicating-with-the-metachain)), since they've been instantiated to listen to predefined Topics. There is
+still functionality for choosing which cross-shard peers to connect to, found in the `p2p/libp2p/networksharding` package.
 
-*[TODO add list of instantiated Interceptors directly from the Messenger structure at runtime]*
+#### P2P Gossiping
+Nodes propagate information throughout the Network by [Gossip](Tasks#gossip). They rely on the Messenger's `Broadcast()` method
+for that functionality. Broadcasting, like all P2P communication, is Topic-bound.
+
+#### P2P Direct Messages
+Nodes use the `SendToConnectedPeer()` method to send individual Direct Messages to its Peers. Direct messaging, like all P2P
+communication, is Topic-bound.
+
+An example of direct messaging between two nodes is found in `dataRetriever/resolvers/topicResolverSender/topicResolverSender.go`,
+function `SendOnRequestTopic()`, which sends a direct message to the peers of the Node asking them for a piece of information that
+the Node needs. The specific type of information requested depends on the Topic it is sent on (there are Topics for
+Transactions, Blocks, Block Headers etc, one intra-shard and multiple cross-shard for each type). The peers which received the
+request also send their replies as Direct Messages.
+
+
+
+[//]: # (--------------------------------)
+### Interceptors
+
+An Interceptor is the component that reacts to the arrival of a [Message](Elements#the-message) on a specific [Topic](Elements#topics).
+The main role of Interceptors is to add incoming information from the Network into the [Data Pool](Components#the-data-pool). Note
+that Interceptors **do not react to all Messages**: they only react to [valid Messages](Elements#a-valid-message) and to Message
+that arrive on [Topics of interest](Home#topics-of-interest-for-a-node). This means that no Interceptor will react to
+invalid or uninteresting Messages - such Messages will be automatically dropped.
+
+The main purpose of the Interceptors is to save the information received from the Peers into the [Data
+Pool](Components#the-data-pool), for later consumption by the Node.
+
+Because Messages are [propagated through the Network](Home#propagation-of-information) in a [peer-to-peer](Components#libp2p) manner,
+Interceptors are invoked by the [Messenger](Components#the-messenger) whenever a Message arrives. This means that Interceptors
+must implement the interface `p2p.MessageProcessor`. The method `Interceptor.ProcessReceivedMessage()` must therefore perform
+all the handling required.
+
+There are two major types of Interceptors:
+* **Single-data Interceptors** treat the received Message as containing the binary representation of a single serialized element
+    (see `process/interceptors/singleDataInterceptor.go`)
+* **Multi-data Interceptors** treat the received Message as containing the binary representations of a set of serialized
+    elements of the same type (see `process/interceptors/multiDataInterceptor.go`)
+
+In order to construct useful information from the received Message, each Interceptor is initialized with a Data Factory instance
+(see the `process.InterceptedDataFactory` interface). A Data Factory will instantiate a real data type from the binary Message
+received by the Interceptor. Their individual implementation dictates what data types they instantiate. For example, the
+`interceptedShardHeaderDataFactory` will create an `InterceptedHeader` instance (see
+`process/interceptors/factory/interceptedShardHeaderDataFactory.go` for the Header Data Factory, and
+`process/block/interceptedBlocks/interceptedBlockHeader.go` for the intercepted Block Header instantiated by this factory).
+
+Apart from the Data Factory, an Interceptor is also provided with an Interceptor Processor instance (see the
+`process.InterceptorProcessor` interface), which takes further action on the data instances created by the Data Factory. In
+short, the Interceptor Processor must be able to `Validate()` the received data, and then to `Save()` it in the correct Data
+Pool (see also function `processInterceptedData()` in `process/interceptors/common.go`)
+
+#### Interceptor Containers
+
+All Interceptors instantiated by the Node are held in an Interceptors Container (see the `process.InterceptorsContainer`
+interface), which is a wrapper around a `HashMap` object. When the Node starts, it uses an instance implementing
+`process.InterceptorsContainerFactory` to produce an Interceptors Container fit for either a normal Shard or for the Metachain,
+depending on where in the Network is the Node currently assigned to do work. This leads to a call either to
+`shard.NewInterceptorsContainerFactory()` or to `metachain.NewInterceptorsContainerFactory()` (but not both at the same time).
+Both of these factories have the `Create()` method, which returns an Interceptors Container with the Interceptors corresponding
+to Shard Nodes or to Metachain Nodes.
+
+
+#### Consensus Interceptors
+*TODO*
 
 
 

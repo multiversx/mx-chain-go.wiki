@@ -244,12 +244,8 @@ Account is considered to [own that Account](Elements#account-ownership).
 ### Topics 
 *TODO*
 
+
 #### Topics of interest for a Node 
-*TODO*
-
-
-
-### libp2p 
 *TODO*
 
 

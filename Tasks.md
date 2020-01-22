@@ -320,9 +320,9 @@ verify: if the *Topic* of the Message is not of interest, then the Message is pr
 Message is assigned to a Topic of interest to the Node, a complex process begins: the Message is passed to the specific
 [Interceptor](Components#interceptors) that handles the corresponding Topic, and it is now the responsibility of the Interceptor
 to deal with the Message somehow. There are multiple types of Interceptors - one for each [type of
-information](#types-of-information-propagated-through-the-network) that a Message can contain.
+information](Tasks#types-of-information-propagated-through-the-network) that a Message can contain.
 
-Most Interceptors (?) have one task: to put the information contained by the received Message into the [Data
+All (?) Interceptors have one task: to put the information contained by the received Message into the [Data
 Pool](Components#the-data-pool) of the Node. The Data Pool thus acts as a reservoir of information for most tasks performed by the
 Node. After being exposed to the Network for a while, a Node will have its Data Pool teeming with Transactions, Block
 Headers and other types of information propagated through the Network, all arrived as Messages at some time in the past.
@@ -399,6 +399,10 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
   specific Processor do when it finds out that the information is missing and must wait? If it enters Consensus and it
   suddenly realizes some information is missing, will it simply wait during the Consensus?*
 * ☐ *Resolvers: they send a reply back directly to the requesting Peer (the PeerID is in the Message containing the initial request)*
+
+
+### Communicating with the Metachain
+*TODO*
 
 
 ### Ensuring tolerance to faults and malice
