@@ -39,8 +39,8 @@ possible, the Node must be a complex piece of software.
 ### Receiving Transactions 
 
 The main purpose of the Nodes in the Elrond Network is to execute the Transactions requested by its users. When a user wants to
-request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api), because doing this
-causes the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
+request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api), as doing this causes
+the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
 [execution](Tasks#executing-transactions) and its eventual inclusion in the [Blockchain](Elements#the-blockchain-briefly). This
 means that the REST API of the Nodes collectively represents the "entry point" through which the Network receives information
 and requests from the outside world. 
@@ -78,15 +78,14 @@ criterion). After receiving the Transaction on its REST API, that specific Node 
 [propagate](Tasks#propagation-of-information) the Transaction throughout the Network, which will lead to its execution.
 
 Note that the Nodes enlisted by the Proxy for Transaction submission are not just some random Nodes - they are specific Nodes
-maintained by Elrond, which __do not ever participate in Consensus__, also known as [Observer
-Nodes](Tasks#the-special-case-of-observer-nodes) (as opposed to the normal Nodes, called *Validator Nodes*). Observer Nodes thus act
-as a default dedicated "entry point" into the Network. Moreover, Observer Nodes play an important role in the health and
-stability of the Network, because they act as fast propagators of information and have a lot of storage space. This means that
-the performance requirements of running a Node can be lowered for normal Nodes, and the machines that run normal Nodes are not
-as stressed as they would be without Observers. 
+which __do not ever participate in Consensus__, also known as [Observer Nodes](Tasks#the-special-case-of-observer-nodes) (as
+opposed to the normal Nodes, called *Validator Nodes*). Observer Nodes thus act as a default dedicated "entry point" into the
+Network. Moreover, Observer Nodes play an important role in the health and stability of the Network, because they act as fast
+propagators of information and have a lot of storage space. This means that the performance requirements of running a Node can
+be lowered for normal Nodes, and the machines that run normal Nodes are not as stressed as they would be without Observers. 
 
-It is worth repeating here, though, that submitting a Transaction through the Wallet, and implicitly to the Observer Nodes
-maintained by Elrond, is completely optional - any Node of the Network will accept Transactions to propagate, given it has not
+It is worth repeating here, though, that submitting a Transaction through the Wallet, and implicitly to the Observer Nodes, is
+completely optional - any Node of the Network will accept Transactions to propagate, given it has not
 disabled its REST API.
 
 
@@ -103,7 +102,7 @@ Transactions:
 * Transactions must arrive at Nodes through [Gossip](Tasks#gossip)
 * Transactions involve two [Accounts](Elements#accounts) (Sender and Destination)
 * Transactions are executed atomically (a Transaction has no effect until it is executed completely)
-* Transactions are incremental changes of the global [State](Elements#the-state) (?)
+* Transactions are incremental changes of the global [State](Elements#the-state)
 * Transactions are stored in bulk in the form of [Blocks](Elements#blocks)
 * Transactions must be first declared *final* before taking full effect
 * Transactions cannot be reverted once declared final
@@ -172,7 +171,8 @@ The steps of execution are as follows:
 1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the Intra-Shard Transaction.
    This results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account and then added to the
    Destination Account.
-1. The rest of the Nodes in the Consensus group replicate the proposed Block from their own available information.
+1. The rest of the Nodes in the Consensus group validate the proposed Block and validate the result available in the Block
+   Header (e.g. root hashes).
 1. If all Nodes in the Consensus group agree on the same resulting Block, then the Block is [notarized by the
    Metachain](Tasks#notarizing-blocks-on-the-metachain) and the Consensus process ends.
 1. Later, after some more Blocks have been notarized by the Metachain, the Block that contained the executed Intra-Shard
@@ -185,7 +185,7 @@ Transactions (which are also stored in their own Miniblocks). See the linked sec
 
 #### Executing Cross-Shard Transactions 
 
-An Cross-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to
+A Cross-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to
 __different [Shard](Elements#shards-briefly)__. This is the more complex kind of Transaction to execute, as opposed to
 [executing Intra-Shard Transactions](Tasks#executing-intra-shard-transactions), which are simpler and require fewer steps.
 
@@ -204,7 +204,8 @@ then send a partial result to the Shard of the Destination Account for completio
    Transaction. This results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account, but __the sum is not
    added to the Destination Account__, because the information on the Destination Account is stored by Nodes of a different
    Shard.
-1. The rest of the Nodes in the Consensus group replicate the proposed Block from their own available information.
+1. The rest of the Nodes in the Consensus group execute the proposed Block and validate the result available in the Block
+   Header (e.g. root hashes).
 1. If all Nodes in the Consensus group agree on the same resulting Block, then the Block is [notarized by the
    Metachain](Tasks#notarizing-blocks-on-the-metachain) and the Consensus process ends.
 1. Nodes from the Shard of the Destination Account receive, through [Gossip](Tasks#gossip), the notarized Block from the Metachain

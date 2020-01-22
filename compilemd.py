@@ -20,6 +20,8 @@ output = """
             body {
                     background-color: white;
                     color: black;
+                    font-family: sans;
+                    line-height: 1.7em;
             }
             .markdown-body {
                     box-sizing: border-box;
