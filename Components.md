@@ -158,7 +158,7 @@ Nodes propagate information throughout the Network by [Gossip](Tasks#gossip). Th
 for that functionality. Broadcasting, like all P2P communication, is Topic-bound.
 
 #### P2P Direct Messages
-Nodes use the `SendToConnectedPeer()` method to send individual Direct Messages to its Peers. Direct messaging, like all P2P
+Nodes use the Messenger's `SendToConnectedPeer()` method to send individual Direct Messages to its Peers. Direct messaging, like all P2P
 communication, is Topic-bound.
 
 An example of direct messaging between two nodes is found in `dataRetriever/resolvers/topicResolverSender/topicResolverSender.go`,
