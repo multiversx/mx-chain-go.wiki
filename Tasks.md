@@ -249,13 +249,35 @@ component dedicated to handling SmartContracts: the [Virtual Machine](VM).
 
 Nodes of the Elrond Network append new [Blocks](Elements#blocks) to the [Blockchain](Elements#the-blockchain-briefly) with
 consistent regularity: put briefly, a new Block is produced and validated every [Round](Elements#the-round), regardless of how
-many [Transactions had to be executed](Tasks#executing-transactions) (this means that empty Blocks are also produced). Ideally,
-there will be one Block added to the Blockchain in each Round, although Nodes are built to [handle unexpected
-situations](Tasks#ensuring-tolerance-to-faults) where no [Block was produced in a Round](Tasks#handling-a-missing-block) or
-where *multiple* conflicting Blocks were accidentally produced in the same Round (see [Solving an apparent
-fork](Tasks#solving-an-apparent-fork)) due to severe connectivity issues.
+many [Transactions had to be executed](Tasks#executing-transactions). This means that even if there are no user-requested
+Transactions, a Block will still be produced, containing Reward Transactions. Ideally, there will be one Block added to the
+Blockchain in each Round, although Nodes are built to [handle unexpected situations](Tasks#ensuring-tolerance-to-faults) where
+no Block was produced in a Round or even situations where *multiple conflicting Blocks* were accidentally produced in the same
+Round due to severe connectivity issues (see [Fork resolution](Tasks#fork-resolution)).
 
-As also mentioned in section [Executing Transactions](Tasks#executing-transactions), 
+The Consensus process lies at the heart of the Protocol, because almost everything the Nodes do is either in preparation for, or
+as a consequence of a Consensus process. And because a Consensus process results in the next Block to be added to the
+Blockchain, its security is of high importance.
+
+At any given moment, there are as many Blockchains in the Elrond Network as there are Shards (Blockchains and Shards may merge
+and split, though - see [Adaptive State Sharding](Elements#adaptive-state-sharding). This grants the Network its
+efficiency and high throughput, but it also means that there is a separate Consensus process executed within each Shard per
+Round, in order to produce new Blocks for each of the Blockchains managed by the Shards. The Metachain is no exception, although
+its Consensus process is only slightly different from the Consensus within Shards.
+
+While each Shard performs a Consensus in each Round, this does not involve all the Nodes of the Shards. Only a [selected
+subset](Tasks#the-nodes-chosen-for-consensus) of the Nodes in a Shard will take part in Consensus, and it's always a different
+subset of Nodes, as described in the following section. The selected Nodes form what is called the Consensus Group.
+
+During Consensus, the Leader of Consensus [produces a Block](Tasks#producing-blocks) containing executed Transactions and their
+results, and the rest of the Consensus Group will validate it. The members of the Group then send their signed approval messages
+back to the Leader, which assembles an aggregated signature of the entire Consensus Group and seals the Block.
+
+An entire Consensus process lasts for a single Round, but a Round is further divided into Subrounds, corresponding to the tasks
+that the Nodes must complete in sequence and in finite amounts of time, in order to successfuly conclude the Consensus. Keep in
+mind that **Consensus is a real-time process**, and exceeding the time budgeted for any Subround results in its failure.
+
+
 
 
 #### The Nodes chosen for Consensus 
@@ -420,8 +442,8 @@ the Shard. A lot of effort went into building mechanisms that protect the Node a
 These sections will first describe how Blockchain correctness is implemented for Shard Blockchains. Later, the Metachain will be
 discussed as well.
 
-Architecture-wise, the features described here are implemented in the Block Header Interceptor (package `process/interceptors`) and in the
-Sync mechanism (package `process/sync`). The interaction between these two components happens as follows:
+Architecture-wise, the features described here are implemented in the Block Header Interceptor (package `process/interceptors`)
+and in the Sync mechanism (package `process/sync`). The interaction between these two components happens as follows:
 
 1. The Node receives Block Headers from the Network, either through Gossip or by request
 1. The newly received Block Header is preliminarily validated by the Block Header Interceptor for integrity and authenticity

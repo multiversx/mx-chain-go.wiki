@@ -23,6 +23,9 @@
 ##### Network Sharding 
 *TODO*
 
+#### Adaptive State Sharding
+*TODO*
+
 
 ### Chronology
 *TODO*
