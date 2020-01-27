@@ -450,42 +450,43 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
    the Message is ignored and dropped.
 1. `Y` must also have declared interest in Topic `T`
 1. `X` must be aware that `Y` has declared its interest in Topic `T`
-
+1. `X` chooses `Y` to relay the message (valid for `gossipsub` router implementation)
 
 #### Direct Messages
-*TODO*
-
+Whenever a node finds out that it needs a piece of information, it will send request messages on specialized topics to n connected peers. These messages will not be broadcast further to other peers. The peers that receive a requesting message will try to resolve it by searching the piece of information in the data pool or storage. The response message will be sent on the topic that is wired to an interceptor so the components are reused. The request and response messages are called `direct messages` because they are sent between peers (requester - resolver) and not gossiped to the other peers. 
 
 #### The peers of a Node
-*TODO*
+There are different types of peers acknowledged by the node. There are known peers (discovered by the component responsible with network awareness) and connected peers. Connected peers are a subset of known peers. They are stored in a peerstore component that keep their peer ID and connection information (protocol supported, address and such).  
 
 
 #### Types of information propagated through the network
 
 ##### Transactions
 ##### Unsigned Transactions
+##### Rewards
+##### Miniblocks
 ##### Block Headers
-##### Block Header Nonces
+##### Trie subcomponents
+##### Requests
 
 
-
-### Requesting information from Peers
-*TODO*
-
-* ☐ *Requests: when and how are requests generated?*
-* ☐ *Requests: generated (?) when a Processor needs info, queries the Data Pool, doesn't find that info, then generates a
-  request and broadcasts it. But which component exactly generates the Request? Is it the Data Pool? And what does that
-  specific Processor do when it finds out that the information is missing and must wait? If it enters Consensus and it
-  suddenly realizes some information is missing, will it simply wait during the Consensus?*
-* ☐ *Resolvers: they send a reply back directly to the requesting Peer (the PeerID is in the Message containing the initial request)*
-
+### Requesting information from peers
+As stated, whenever a node decides it requires a missing piece o information, it will send a request message to a subset of its connected peers. Those peers, if they have that piece of information, will send it back to the requester. The requests are triggered by the block processor instances as they are the most high-level components and they know what to process, what pieces of information already have in the data pool and what data it needs to fetch from the network. 
+Technically, the components responsible with requesting/resolving are located in `dataretriever` package. Each requester/resolver instance is wired on a side topic. For example, suppose we have a topic called `transactions_0_2` on which someone will receive only transactions between shard 0 and shard 2. This topic has a side one called `transactions_0_2_REQUESTS` on which one will find the requests for the transactions between shards 0 and 2. The flow can be described as:
+1. Block processor needs to process a miniblock that contains a transaction hash called `txHash1`.
+1. Block processor tries to fetch that transaction from the data pool but it lacks the required transaction.
+1. It then passes the request to a component called `RequestHandler` the transaction's hash `txHash1` known to be a transaction between self shard ID and sender/destination shard ID.
+1. `RequestHandler` finds the resolver instance between current shard ID and provided (cross) shard ID.
+1. `RequestHandler` instructs the found resolver instance to fetch the required data, the latter creating a request message and send it to the REQUEST topic that was assigned on.
+1. The requester node enters in an upper bound waiting loop.
+1. One of the resolver node gets the requesting message, searches the data inside data pool and storage, and, if found, will pack that data and send it on the data topic (from the example above, `transactions_0_2`)
+1. The requester's interceptor that is listening on the data topic fetches the piece of data, validates it and stores it in the data pool.
+1. Block processor is notified that "something" was added to the data pool and finds out it just received the required piece of information and it will resume the processing loop.
+The above process also works for intra-shard data (cross shard ID becomes self shard ID and thus, the topics will resemble something like `transactions_0` with its side topic `transactions_0_REQUEST`)
 
 ### Communicating with the Metachain
-* ☐ *retrieving the last notarized block header: when and why*
-* ☐ *retrieving miniblock hashes: when and why*
-* ☐ *sending information for notarization after Consensus*
-
-
+Suppose the node we are analyzing is a shard node. All nodes from the Elrond Network listens to the `metablock` topic. Thus, the `metablock` topic is a global topic. Whenever a meta block header is produced by the metachain, the block will traverse the network, each node being notified that a new metablock has been produced. After validated by the metablock interceptor, the block gets stored in the data pool. A process specific component called BlockTracker, as the name suggests, will keep track of all produced blocks (intra shard and metachain) and will change its state accordingly. This component will get to know the block's height of its blockchain notarized by the metachain (it can find out that it just produced a block on a wrong fork and thus, it will start the rollback process). Also, it will find the highest nonce produced on its blockchain (if it is in a synchronizing process) and will know many headers to request from the network.
+From the metachain point of view, each metachain node is wired on all shard headers topics (`shardBlocks_0`, `shardBlocks_1`, `shardBlocks_2`...) and will receive the shard headers accordingly. The BlockTracker component embedded in each and every metachain node will further validate the shard headers, computing the longest chain a shard did built. Whenever a new metachain block header will be produced, besides the regular information held (nonce, timestamp, signatures and so on) it will hold the shard block header hashes notarized and another list of miniblock hashes included in the notarized shard headers. These intermediate structures called miniblocks enable the inclusion if thousands of transactions in structures that are under 1MB each ensuring in the same time the security of the whole system.
 
 ### Ensuring tolerance to faults and malice
 
