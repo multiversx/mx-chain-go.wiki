@@ -258,10 +258,7 @@ Round due to severe connectivity issues (see [Fork resolution](Tasks#fork-resolu
 
 The Consensus process lies at the heart of the Protocol, because almost everything the Nodes do is either in preparation for, or
 as a consequence of a Consensus process. And because a Consensus process results in the next Block to be added to the
-Blockchain, its security is of high importance. The Elrond Network relies on the Boneh-Lynn-Schacham signing scheme, which
-allows for a very efficient Consensus process. This efficiency comes from not requiring randomness at all when signing, and
-so-called "commitment hashes" are not required, compared to other signing schemes. This eliminates a remarkable amount of
-overhead.
+Blockchain, its security is of high importance.
 
 At any given moment, there are as many Blockchains in the Elrond Network as there are Shards (Blockchains and Shards may merge
 and split, though - see [Adaptive State Sharding](Elements#adaptive-state-sharding). This grants the Network its
@@ -277,22 +274,9 @@ During Consensus, the Leader of Consensus [produces a Block](Tasks#producing-blo
 results, and the rest of the Consensus Group will validate it. The members of the Group then send their signed approval messages
 back to the Leader, which assembles an aggregated signature of the entire Consensus Group and seals the Block.
 
-#### Step-by-step Consensus
-
 An entire Consensus process lasts for a single Round, but a Round is further divided into Subrounds, corresponding to the tasks
-that the Nodes must complete in sequence and in finite amounts of time. Keep in mind that **the end of a Subround is a deadline**,
-and exceeding the time budgeted for any Subround results in the failure of the Consensus process.
-
-The Subrounds of the Consensus are as follows:
-
-1. The `Start` Subround, in which the Consensus State Machine is initialized and [Nodes are chosen for
-   Consensus](Tasks#the-nodes-chosen-for-consensus).
-1. The `Block` Subround, in which a Block is [produced](Tasks#producing-blocks) by the Leader and
-   [proposed](Tasks#proposing-a-block) to the Consensus Group.
-1. The `Signature` Subround, in which the Leader awaits signatures from the Consensus Group, expressing their agreement on the
-   Block.
-1. The `End` Round, in which the Leader aggregates the signatures received from the Consensus Group, then broadcasts the Block
-   and commits it to local storage. The rest of the Consensus Group commit it as well.
+that the Nodes must complete in sequence and in finite amounts of time, in order to successfuly conclude the Consensus. Keep in
+mind that **Consensus is a real-time process**, and exceeding the time budgeted for any Subround results in its failure.
 
 
 #### The Nodes chosen for Consensus
@@ -311,8 +295,7 @@ The size of the Consensus Group (i.e. the number of Nodes participating in a Con
 parameter of the Network, set in the `nodesSetup.json` file, although in the future it will be a parameter subjected to the
 Network's Governance system or it may be computed dynamically as a function of Shard size.
 
-Of the Nodes in the selected Consensus Group, one is designated the Leader of the Consensus, and it is the first Node that
-happens to be selected into the Group. Nodes cannot influence their status as Leader of Consensus, due to this fact.
+Of the Nodes in the selected Consensus Group, one is designated the Leader of the Consensus, 
 
 Selecting Nodes for the Consensus process of a Round is a task fulfilled by the [NodesCoordinator](Components#nodescoordinator)
 component.
@@ -323,8 +306,7 @@ component.
 
 
 #### Communication during Consensus
-* ☐ *Topics specific to Consensus*
-* ☐ *When do Nodes register to these Topics*
+*TODO*
 
 
 #### Rewarding Nodes for work
@@ -364,7 +346,30 @@ component.
 
 
 ### Timekeeping
-* ☐ *epochs and rounds*
+
+#### Epochs and rounds
+
+Elrond network expresses timeline in units of rounds and epochs. Each round has a fixed time duration, decided at genesis, and
+consistent on all nodes in the network. In each round, inside a shard, at most one block can be added to the shard's blockchain. 
+There can be rounds where no block is added to the blockchain, for example when consensus is not reached or when the consensus group 
+leader is offline and there is no one to propose a new block. The consensus over a block proposed in one round is done in several
+steps defined for the consensus state machine and need to be completed before the round time expires. These steps have their own 
+timeframe defined as subdivisions of the round time (subrounds). The round index is used as timestamp for a proposed block, used in the
+calculation of the consensus group together with the randomness source, also used to decide if a new epoch needs to be started.
+
+One epoch contains a predefined number of rounds, expressed as "best effort". This is because it might vary a bit due to confirmation
+blocks used for the fork choice and block finality mechanism implemented in Elrond. In this situation, for a shard it would be correct 
+to say that an epoch is the time between two confirmed start of epoch blocks generated by metachain. For metachain, one epoch is composed 
+by at least the defined number of rounds in an epoch, plus the number of rounds to agree on the start of epoch block, with the mention that
+once the predefined number of rounds for an epoch have passed, a newly proposed block can only be a start of epoch block. There are however 
+some exceptions, where an epoch can have less than the defined number of rounds. One example is when one of the shards has not produced blocks 
+for a predefined number of rounds, due to say multiple nodes being offline, in which case the shard is considered stuck by metachain and metachain 
+needs to generate an early start of epoch block, effectively triggering nodes shuffling in an effort to change the proportion of offline nodes
+in the shard. At the start of an epoch, there are several actions a node needs to execute/validate, like shuffling of nodes between different shards,
+pruning of storage and account state for old epochs, rating update for nodes according to activity in previous epoch, synchronization with the accounts 
+state and blockchain data in the new shard, if the node was shuffled to a different shard. Due to these time consuming events there needs to be a minimum 
+number of rounds per epoch defined.
+
 * ☐ *NTP and staying in sync with reality*
 
 #### Advancing an Epoch
