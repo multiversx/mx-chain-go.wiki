@@ -18,7 +18,7 @@ Nodes perform all the tasks required by the Elrond protocol:
 * they produce blocks in lock-step with the entire network (see [Timekeeping](Tasks#timekeeping) and [Producing
     Blocks](Tasks#producing-blocks))
 * they help each other by passing required information from one another (see [Requesting information from the
-  Network](Tasks#requesting-information-from-the-network))
+  Network](Tasks#requesting-information-from-peers))
 * they communicate constantly with each other and relay messages from one another, ensuring reliable and efficient peer-to-peer
   communication (see [Propagation of information](Tasks#propagation-of-information))
 * they manage an impredictible, yet deterministic randomness source (see [Generating randomness](Tasks#generating-randomness))
@@ -295,8 +295,14 @@ The size of the Consensus Group (i.e. the number of Nodes participating in a Con
 parameter of the Network, set in the `nodesSetup.json` file, although in the future it will be a parameter subjected to the
 Network's Governance system or it may be computed dynamically as a function of Shard size.
 
+Of the Nodes in the selected Consensus Group, one is designated the Leader of the Consensus, 
+
 Selecting Nodes for the Consensus process of a Round is a task fulfilled by the [NodesCoordinator](Components#nodescoordinator)
 component.
+
+#### Proposing a Block
+
+
 
 
 #### Communication during Consensus
