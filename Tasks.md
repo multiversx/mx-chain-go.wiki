@@ -2,7 +2,7 @@
 
 [//]: # (============= LEVEL 1: OVERVIEW ==============================)
 
-## Overview of the tasks performed by the Node 
+## Overview of the tasks performed by the Node
 
 The Elrond Network is a peer-to-peer network of machines called **Nodes**. The
 Nodes perform all the tasks required by the Elrond protocol:
@@ -21,6 +21,7 @@ Nodes perform all the tasks required by the Elrond protocol:
   Network](Tasks#requesting-information-from-the-network))
 * they communicate constantly with each other and relay messages from one another, ensuring reliable and efficient peer-to-peer
   communication (see [Propagation of information](Tasks#propagation-of-information))
+* they manage an impredictible, yet deterministic randomness source (see [Generating randomness](Tasks#generating-randomness))
 * they constantly supervise each other, to detect any accidental faults in processing or malicious activity as early as possible
   (see [Ensuring tolerance to faults](Tasks#ensuring-tolerance-to-faults) and [Detecting malicious
   activity](Tasks#detecting-malicious-activity)
@@ -33,17 +34,17 @@ possible, the Node must be a complex piece of software.
 <hr/>
 
 
-## The tasks performed by the Node, in more detail 
+## The tasks performed by the Node, in more detail
 
 
-### Receiving Transactions 
+### Receiving Transactions
 
 The main purpose of the Nodes in the Elrond Network is to execute the Transactions requested by its users. When a user wants to
 request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api), as doing this causes
 the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
 [execution](Tasks#executing-transactions) and its eventual inclusion in the [Blockchain](Elements#the-blockchain-briefly). This
 means that the REST API of the Nodes collectively represents the "entry point" through which the Network receives information
-and requests from the outside world. 
+and requests from the outside world.
 
 Note that people who run Nodes on their own machines may choose to disable the REST API,
 allowing their Nodes to focus strictly on [producing blocks](Tasks#producing-blocks) for the Network. On the other hand, there
@@ -57,7 +58,7 @@ While any user can submit a desired Transaction to any Node directly through its
 submitting Transactions to the Network at large: Elrond provides a Web application which, among other features, enables its
 users to easily submit Transactions to the Network without having to worry about technicalities such as composing a valid
 Transaction, signing it and selecting an appropriate Node to submit it to. This Web application is the Elrond Wallet, currently
-submitting Transactions to the Testnet and is accessible at [testnet.elrond.com/#/wallet](https://testnet.elrond.com/#/wallet/). 
+submitting Transactions to the Testnet and is accessible at [testnet.elrond.com/#/wallet](https://testnet.elrond.com/#/wallet/).
 
 To create a Transaction, the Wallet takes user input, such as the destination Account and the sum of ERD to transfer, then uses
 this input to perform the operations described in the section [Creating a Transaction](Elements#creating-a-transaction). The
@@ -69,7 +70,7 @@ Transaction requests from the Wallet and submits them to certain dedicated Nodes
 
 While any Node in the Network can accept Transaction requests, the [Elrond Wallet](Tasks#the-wallet) submits Transactions to the
 Proxy application, which maintains a list of Nodes to forward Transaction requests to - these Nodes are selected in such manner
-that any Transaction submitted to them will be processed by the Network as soon and as efficiently as possible. 
+that any Transaction submitted to them will be processed by the Network as soon and as efficiently as possible.
 
 The Proxy will submit a Transaction on behalf of the user to the REST API of one of its listed Nodes, selected for (1) being
 online at the moment and (2) being located within the [Shard](Elements#shards-briefly) to which the [Sender's
@@ -82,7 +83,7 @@ which __do not ever participate in Consensus__, also known as [Observer Nodes](T
 opposed to the normal Nodes, called *Validator Nodes*). Observer Nodes thus act as a default dedicated "entry point" into the
 Network. Moreover, Observer Nodes play an important role in the health and stability of the Network, because they act as fast
 propagators of information and have a lot of storage space. This means that the performance requirements of running a Node can
-be lowered for normal Nodes, and the machines that run normal Nodes are not as stressed as they would be without Observers. 
+be lowered for normal Nodes, and the machines that run normal Nodes are not as stressed as they would be without Observers.
 
 It is worth repeating here, though, that submitting a Transaction through the Wallet, and implicitly to the Observer Nodes, is
 completely optional - any Node of the Network will accept Transactions to propagate, given it has not
@@ -90,7 +91,7 @@ disabled its REST API.
 
 
 
-### Executing Transactions 
+### Executing Transactions
 
 In its very simplest form, a [Transaction](Elements#transactions) is the atomic transfer of [ERD](Elements#elrond-tokens)
 between two specific [Accounts](Elements#accounts). After a Transaction is executed, commited to the
@@ -110,12 +111,12 @@ Transactions:
 Nodes [receive Transactions](Tasks#receiving-transactions) from the outside world on their [REST API](Elements#the-rest-api),
 which they propagate throughout the Network for execution. The execution of a Transaction involves a set of verifications
 against any faults it may contain, then its inclusion in a [Block](Elements#blocks) that was proposed and validated by the Nodes
-[participating in a Consensus process](Tasks#participating-in-consensus). 
+[participating in a Consensus process](Tasks#participating-in-consensus).
 
 Executing *any* kind of Transaction requires a non-negligible computational effort to be expended by the Nodes. This effort
 involves the consumption of time, computational power and electrical energy - real-world resources which cost real-world money.
 To compensate people who run Nodes on their machines, the Elrond Protocol dictates that Nodes will receive compensation for
-their work, paid in ERD. 
+their work, paid in ERD.
 
 But the exact amount of real-world resources consumed by a Node to execute a Transaction is difficult to quantify. A solution to
 this problem, popular across many Blockchain platforms, is to use an abstract unit called [Gas](Tasks#gas) for quantifying
@@ -134,7 +135,7 @@ because a [Node is assigned to a single Shard](Elements#network-sharding) at a g
 situation where it must execute a [Cross-Shard Transaction](Tasks#executing-cross-shard-transactions), i.e. a Transaction where
 the Sender Account and Destination Account are located in *different Shards*. In contrast, Transactions where the Sender Account
 and Destination Account are located in the *same Shard* are called [Intra-Shard
-Transactions](Tasks#executing-intra-shard-transactions). 
+Transactions](Tasks#executing-intra-shard-transactions).
 
 It is important to remember that __the execution of any Transaction is always initiated by Nodes belonging to the Shard of the
 Sender Account__, regardless of the type of Transaction. This approach enables a relatively simple solution to the challenge
@@ -153,7 +154,7 @@ Cross-Shard Transactions and maximizes the number of Intra-Shard Transactions. S
 types of Transactions are executed.
 
 
-#### Executing Intra-Shard Transactions 
+#### Executing Intra-Shard Transactions
 
 An Intra-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to the
 __same [Shard](Elements#shards-briefly)__. This is the simpler kind of Transaction to execute, as opposed to [executing
@@ -162,7 +163,7 @@ Cross-Shard Transactions](Tasks#executing-cross-shard-transactions), which requi
 As emphasized in section [Executing Transactions](Tasks#executing-transactions), the execution of a Transaction is always initiated
 by Nodes that belong to the Shard of the Sender Account, regardless of the type of Transaction. Since an Intra-Shard
 Transaction involves Accounts assigned to the same Shard (as its name implies), the Nodes executing it __already have all the
-information required__. 
+information required__.
 
 The steps of execution are as follows:
 
@@ -183,7 +184,7 @@ Note that Intra-Shard Transactions are stored in [Miniblocks](Elements#miniblock
 Transactions (which are also stored in their own Miniblocks). See the linked sections for more details.
 
 
-#### Executing Cross-Shard Transactions 
+#### Executing Cross-Shard Transactions
 
 A Cross-Shard Transaction is a [Transaction](Elements#transactions) between two [Accounts](Elements#accounts) assigned to
 __different [Shard](Elements#shards-briefly)__. This is the more complex kind of Transaction to execute, as opposed to
@@ -212,7 +213,7 @@ then send a partial result to the Shard of the Destination Account for completio
 1. The Nodes from the Shard of the Destination Account notice that the Block contains a half-executed Transaction, of which
    their Shard is the Destination.
 1. These Nodes then execute the second half of the Transaction, namely __adding the transferred sum of ERD to the Destination
-   Account__ during their own Consensus process and __add the fully executed Transaction__ to the Block they produce. 
+   Account__ during their own Consensus process and __add the fully executed Transaction__ to the Block they produce.
 1. If all Nodes in the Consensus group of Shard of the Destination Account agree on the same resulting Block, then the block is
    notarized by the Metachain, ending their Consensus.
 1. Later, after some more Blocks have been notarized by the Metachain, the Block that contained the fully executed Cross-Shard
@@ -224,7 +225,7 @@ Transactions (which are also stored in their own Miniblocks). See the linked sec
 
 
 
-### Executing SmartContracts 
+### Executing SmartContracts
 
 * ☐ *Describe how a Transaction with a SmartContract call looks like*
 * ☐ *Describe how a Transaction with a SmartContract deployment looks like*
@@ -240,11 +241,11 @@ request the execution of custom code. Such custom code must have already been pu
 Publishing a SmartContract to the Blockchain is called [deploying the SmartContract](VM#deploying-a-smartcontract)
 (performed as a special Transaction), while requesting the execution of code from within a SmartContract is referred to as
 [calling the SmartContract](VM#calling-a-smartcontract). Both the deployment of a SmartContract or a call to one will require a
-component dedicated to handling SmartContracts: the [Virtual Machine](VM). 
+component dedicated to handling SmartContracts: the [Virtual Machine](VM).
 
 
 
-### Participating in Consensus 
+### Participating in Consensus
 *TODO*
 
 Nodes of the Elrond Network append new [Blocks](Elements#blocks) to the [Blockchain](Elements#the-blockchain-briefly) with
@@ -278,22 +279,36 @@ that the Nodes must complete in sequence and in finite amounts of time, in order
 mind that **Consensus is a real-time process**, and exceeding the time budgeted for any Subround results in its failure.
 
 
+#### The Nodes chosen for Consensus
+
+At the beginning of the Consensus process, all Nodes must calculate which ones are part of the Consensus Group for that Round in
+their Shard. Some will, at this moment, discover that they will participate in Consensus, while the rest will discover that
+they're not part of the Consensus Group. Because this process relies on the [randomness generated by the
+Nodes](Tasks#generating-randomness), they cannot know beforehand what the Consensus Group will be - it can only be calculated
+after the previous Block has been generated (see the linked section for details).
+
+In short, the Consensus Group in a Shard is a random subset of the Nodes of that Shard. The probability of any Node to be
+selected for Consensus is not uniform, however: its Rating is taken into account, and Nodes with a higher Rating factor have a
+higher probability of being chosen for Consensus.
+
+The size of the Consensus Group (i.e. the number of Nodes participating in a Consensus process) is currently a configurable
+parameter of the Network, set in the `nodesSetup.json` file, although in the future it will be a parameter subjected to the
+Network's Governance system or it may be computed dynamically as a function of Shard size.
+
+Selecting Nodes for the Consensus process of a Round is a task fulfilled by the [NodesCoordinator](Components#nodescoordinator)
+component.
 
 
-#### The Nodes chosen for Consensus 
+#### Communication during Consensus
 *TODO*
 
 
-#### Communication during Consensus 
-*TODO*
-
-
-#### Rewarding Nodes for work 
+#### Rewarding Nodes for work
 *TODO*
 
 
 
-### Producing Blocks 
+### Producing Blocks
 *TODO*
 
 
@@ -302,7 +317,15 @@ mind that **Consensus is a real-time process**, and exceeding the time budgeted 
 
 
 
-### Gas 
+### Generating randomness
+* ☐ *initial source: genesis*
+* ☐ *leader produces new random seed from prev block + own signature*
+* ☐ *how does a new genesis block for a new epoch affect the seed? is it calculated just the same?*
+
+
+
+
+### Gas
 
 * ☐ *TxFee = GasPrice ⨯ ConsumedGas*
 * ☐ *TxFeeLimit = GasPrice ⨯ GasLimit*
@@ -316,12 +339,17 @@ mind that **Consensus is a real-time process**, and exceeding the time budgeted 
 
 
 
-### Timekeeping 
+### Timekeeping
+* ☐ *epochs and rounds*
+* ☐ *NTP and staying in sync with reality*
+
+#### Advancing an Epoch
 *TODO*
 
 
 
-### Propagation of information 
+
+### Propagation of information
 
 Each Node is constantly listening to its [connected Peers](Tasks#the-peers-of-a-node) for incoming information of all kind,
 packaged as atomic [Messages](Elements#the-message). A Message may arrive to the Node because it was either:
@@ -362,10 +390,10 @@ A special case where a different form of propagation of information takes place 
 process](Tasks#participating-in-consensus). See the linked section for details.
 
 The Topic-broadcasting functionality itself is available in the [libp2p](Components#libp2p) library, which the Node uses for all
-its peer-to-peer communication. 
+its peer-to-peer communication.
 
 
-#### Gossip 
+#### Gossip
 
 A Node will automatically re-broadcast to its Peers most Messages that it receives (e.g. containing
 [Transactions](Elements#transactions) or [other information](Tasks#types-of-information-propagated-through-the-network)), in order to
@@ -379,7 +407,7 @@ be a waste of bandwidth and processing power to always broadcast every Message t
 1. `A` wants to propagate `m1` to its Peers: they are Nodes `B`, `C`, `D` and `E`.
 1. But `A` knows that `C` and `E` do not care about any Message that arrives on `Tx0`, thus they would
    ignore `m1` if it were to be sent to them.
-1. `A` knows that only `B` and `D` would accept `m1`. 
+1. `A` knows that only `B` and `D` would accept `m1`.
 1. Therefore `A` will only send `m1` to `B` and `D`, to save resources.
 
 Thus, to make communication more efficient, Nodes will be mindful about the Topics of interest of their Peers and will
@@ -399,20 +427,20 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 *TODO*
 
 
-#### The peers of a Node 
+#### The peers of a Node
 *TODO*
 
 
-#### Types of information propagated through the network 
+#### Types of information propagated through the network
 
-##### Transactions 
-##### Unsigned Transactions 
-##### Block Headers 
-##### Block Header Nonces 
+##### Transactions
+##### Unsigned Transactions
+##### Block Headers
+##### Block Header Nonces
 
 
 
-### Requesting information from Peers 
+### Requesting information from Peers
 *TODO*
 
 * ☐ *Requests: when and how are requests generated?*
@@ -424,7 +452,10 @@ To summarize: any Message `m` on Topic `T` will be sent by Node `X` to a certain
 
 
 ### Communicating with the Metachain
-*TODO*
+* ☐ *retrieving the last notarized block header: when and why*
+* ☐ *retrieving miniblock hashes: when and why*
+* ☐ *sending information for notarization after Consensus*
+
 
 
 ### Ensuring tolerance to faults and malice
@@ -467,7 +498,7 @@ Interceptor, which verifies the integrity and authenticity of a received Block H
 authenticity of the Block Header requires knowledge of the Consensus group that produced it. Retrieving this knowledge
 relies on the fact that every Node in a Shard can deterministically calculate which Nodes of the Shard were part of the
 Consensus group in the Round specified by the Block, and can also determine which Node was the Consensus Leader (i.e. the one
-which proposed the Block). 
+which proposed the Block).
 
 Calculating the entire Consensus group for any given Round is possible in the Elrond Network because of how the randomness
 source for Consensus selection is calculated, described in detail in [this Medium
@@ -495,7 +526,7 @@ groups in the past to evaluate the Block Header. Thus it will reject the receive
 
 Once a Block Header passes the validation checks above, it is sent to the Sync mechanism via the `headers` Cacher owned by
 `ShardBootstrap` (mentioned in the previous section). The Sync mechanism must now determine whether to accept this Block as
-valid not only on its own, but also in the greater context of the previous Blocks and the Metachain. 
+valid not only on its own, but also in the greater context of the previous Blocks and the Metachain.
 
 
 #### The Sync mechanism
