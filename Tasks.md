@@ -258,7 +258,10 @@ Round due to severe connectivity issues (see [Fork resolution](Tasks#fork-resolu
 
 The Consensus process lies at the heart of the Protocol, because almost everything the Nodes do is either in preparation for, or
 as a consequence of a Consensus process. And because a Consensus process results in the next Block to be added to the
-Blockchain, its security is of high importance.
+Blockchain, its security is of high importance. The Elrond Network relies on the Boneh-Lynn-Schacham signing scheme, which
+allows for a very efficient Consensus process. This efficiency comes from not requiring randomness at all when signing, and
+so-called "commitment hashes" are not required, compared to other signing schemes. This eliminates a remarkable amount of
+overhead.
 
 At any given moment, there are as many Blockchains in the Elrond Network as there are Shards (Blockchains and Shards may merge
 and split, though - see [Adaptive State Sharding](Elements#adaptive-state-sharding). This grants the Network its
@@ -274,9 +277,22 @@ During Consensus, the Leader of Consensus [produces a Block](Tasks#producing-blo
 results, and the rest of the Consensus Group will validate it. The members of the Group then send their signed approval messages
 back to the Leader, which assembles an aggregated signature of the entire Consensus Group and seals the Block.
 
+#### Step-by-step Consensus
+
 An entire Consensus process lasts for a single Round, but a Round is further divided into Subrounds, corresponding to the tasks
-that the Nodes must complete in sequence and in finite amounts of time, in order to successfuly conclude the Consensus. Keep in
-mind that **Consensus is a real-time process**, and exceeding the time budgeted for any Subround results in its failure.
+that the Nodes must complete in sequence and in finite amounts of time. Keep in mind that **the end of a Subround is a deadline**,
+and exceeding the time budgeted for any Subround results in the failure of the Consensus process.
+
+The Subrounds of the Consensus are as follows:
+
+1. The `Start` Subround, in which the Consensus State Machine is initialized and [Nodes are chosen for
+   Consensus](Tasks#the-nodes-chosen-for-consensus).
+1. The `Block` Subround, in which a Block is [produced](Tasks#producing-blocks) by the Leader and
+   [proposed](Tasks#proposing-a-block) to the Consensus Group.
+1. The `Signature` Subround, in which the Leader awaits signatures from the Consensus Group, expressing their agreement on the
+   Block.
+1. The `End` Round, in which the Leader aggregates the signatures received from the Consensus Group, then broadcasts the Block
+   and commits it to local storage. The rest of the Consensus Group commit it as well.
 
 
 #### The Nodes chosen for Consensus
@@ -295,7 +311,8 @@ The size of the Consensus Group (i.e. the number of Nodes participating in a Con
 parameter of the Network, set in the `nodesSetup.json` file, although in the future it will be a parameter subjected to the
 Network's Governance system or it may be computed dynamically as a function of Shard size.
 
-Of the Nodes in the selected Consensus Group, one is designated the Leader of the Consensus, 
+Of the Nodes in the selected Consensus Group, one is designated the Leader of the Consensus, and it is the first Node that
+happens to be selected into the Group. Nodes cannot influence their status as Leader of Consensus, due to this fact.
 
 Selecting Nodes for the Consensus process of a Round is a task fulfilled by the [NodesCoordinator](Components#nodescoordinator)
 component.
@@ -306,7 +323,8 @@ component.
 
 
 #### Communication during Consensus
-*TODO*
+* ☐ *Topics specific to Consensus*
+* ☐ *When do Nodes register to these Topics*
 
 
 #### Rewarding Nodes for work
