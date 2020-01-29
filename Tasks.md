@@ -258,55 +258,117 @@ Round due to severe connectivity issues (see [Fork resolution](Tasks#fork-resolu
 
 The Consensus process lies at the heart of the Protocol, because almost everything the Nodes do is either in preparation for, or
 as a consequence of a Consensus process. And because a Consensus process results in the next Block to be added to the
-Blockchain, its security is of high importance.
+Blockchain, its security is of high importance. The Elrond Network relies on the Boneh-Lynn-Schacham (BLS) signing scheme, which
+allows for a very efficient Consensus process. This efficiency comes from not requiring randomness at all when signing, and
+so-called "commitment hashes" are not required, compared to other signing schemes. This eliminates a remarkable amount of
+overhead.
 
 At any given moment, there are as many Blockchains in the Elrond Network as there are Shards (Blockchains and Shards may merge
-and split, though - see [Adaptive State Sharding](Elements#adaptive-state-sharding). This grants the Network its
+and split, though - see [Adaptive State Sharding](Elements#adaptive-state-sharding)). This grants the Network its
 efficiency and high throughput, but it also means that there is a separate Consensus process executed within each Shard per
-Round, in order to produce new Blocks for each of the Blockchains managed by the Shards. The Metachain is no exception, although
-its Consensus process is only slightly different from the Consensus within Shards.
+Round. The Metachain is no exception, although its Consensus process is only slightly different from the Consensus within
+Shards.
 
-While each Shard performs a Consensus in each Round, this does not involve all the Nodes of the Shards. Only a [selected
+While each Shard executes a Consensus process in each Round, this does not involve all the Nodes. In fact, only a [selected
 subset](Tasks#the-nodes-chosen-for-consensus) of the Nodes in a Shard will take part in Consensus, and it's always a different
-subset of Nodes, as described in the following section. The selected Nodes form what is called the Consensus Group.
+subset, as described in the linked section. The selected Nodes form what is called the Consensus Group, and out of this Group,
+one of the Nodes will be the Leader of Consensus. This selection is random and is designed to be unpredictable ahead of time.
 
-During Consensus, the Leader of Consensus [produces a Block](Tasks#producing-blocks) containing executed Transactions and their
-results, and the rest of the Consensus Group will validate it. The members of the Group then send their signed approval messages
-back to the Leader, which assembles an aggregated signature of the entire Consensus Group and seals the Block.
+During Consensus, the selected Leader [produces a Block](Tasks#producing-blocks) containing executed Transactions and their
+results and propagates it to the Consensus Group (and to the rest of the Shard, for speculative execution - see below). Then the
+members of the Consensus Group will validate it and will send their signed approval messages back to the Leader, which assembles
+an aggregated signature of the entire Consensus Group and seals the Block.
+
+Nodes that have not been selected for Consensus in a Round will still follow the process and validate the Block themselves, in
+order to stay synchronized. This is a speculative approach, of course, because Consensus may fail in that Round and the Block
+that they validated will be invalid. But the Consensus is very likely to finish successfully, and in this case all Nodes in the
+Shard will already have the Block in their own working memory, and can commit it to storage. This saves both time and bandwidth,
+because the new Block doesn't need to be propagated through the Network anymore. 
+
+Note that all Nodes process and validate all the Blocks themselves, regardless of whether they're part of Consensus or not, in
+order to update their local State and thus to remain synchronized.
+
+#### Step-by-step Consensus
 
 An entire Consensus process lasts for a single Round, but a Round is further divided into Subrounds, corresponding to the tasks
-that the Nodes must complete in sequence and in finite amounts of time, in order to successfuly conclude the Consensus. Keep in
-mind that **Consensus is a real-time process**, and exceeding the time budgeted for any Subround results in its failure.
+that the Nodes must complete in sequence and in finite amounts of time. Keep in mind that **the end of a Subround is a deadline**,
+and exceeding the time budgeted for any Subround results in the failure of the Consensus process.
 
+The Consensus process is governed by the [Consensus State Machine](Components#consensus-state-machine), which handles the
+sequence of Subrounds and their transitions.
 
-#### The Nodes chosen for Consensus
+The Subrounds of the Consensus are as follows:
 
-At the beginning of the Consensus process, all Nodes must calculate which ones are part of the Consensus Group for that Round in
-their Shard. Some will, at this moment, discover that they will participate in Consensus, while the rest will discover that
-they're not part of the Consensus Group. Because this process relies on the [randomness generated by the
-Nodes](Tasks#generating-randomness), they cannot know beforehand what the Consensus Group will be - it can only be calculated
-after the previous Block has been generated (see the linked section for details).
+1. [The Start Subround](Tasks#the-start-subround), in which the Consensus State Machine is initialized and Nodes are chosen for
+   Consensus. 
+1. [The Block Subround](Tasks#the-block-subround), in which a Block is [produced](Tasks#producing-blocks) by the Leader and
+   proposed to the Consensus Group. Nodes not part of Consensus receive the Block as well, and
+   process it speculatively.
+1. [The Signature Subround](Tasks#the-signature-subround), in which the Leader awaits signatures from the Consensus Group,
+   expressing their agreement on the Block.
+1. [The End Subround](Tasks#the-end-subround), in which the Leader aggregates the signatures received from the Consensus Group,
+   then broadcasts the Block and commits it to local storage. The rest of the Consensus Group commit it as well.
+
+#### The Start Subround
+
+At the beginning of the Consensus process, the Consensus State Machine is initialized and the Consensus Group is formed by
+randomly selecting Nodes from the Shard. All Nodes must calculate the Consensus Group, and some will, at this moment, discover
+that they will participate in Consensus, while the rest will discover that they won't participate. Because this process relies
+on the [randomness generated by the Nodes](Tasks#generating-randomness), they cannot know beforehand what the Consensus Group
+will be - it can only be calculated after the previous Block has been generated (see the linked section for details).
 
 In short, the Consensus Group in a Shard is a random subset of the Nodes of that Shard. The probability of any Node to be
-selected for Consensus is not uniform, however: its Rating is taken into account, and Nodes with a higher Rating factor have a
-higher probability of being chosen for Consensus.
+selected for Consensus is not uniform, however: Node Rating is taken into account, and Nodes with a higher Rating factor have a
+higher probability of being chosen for Consensus. The first Node that happens to be selected by this process will be designated
+Leader of Consensus. By design, this process prevents Nodes from influencing their election as Leader. Selecting Nodes for the
+Consensus process of a Round is a task fulfilled by the [NodesCoordinator](Components#nodescoordinator) component.
 
 The size of the Consensus Group (i.e. the number of Nodes participating in a Consensus process) is currently a configurable
 parameter of the Network, set in the `nodesSetup.json` file, although in the future it will be a parameter subjected to the
 Network's Governance system or it may be computed dynamically as a function of Shard size.
 
-Of the Nodes in the selected Consensus Group, one is designated the Leader of the Consensus, 
+The behavior of Nodes in this Subround is defined by the [SubroundStart](Components#subroundstart) component.
 
-Selecting Nodes for the Consensus process of a Round is a task fulfilled by the [NodesCoordinator](Components#nodescoordinator)
-component.
+#### The Block Subround
 
-#### Proposing a Block
+The Leader must accomplish two tasks in this Subround: (1) produce a new Block out of oustanding information waiting to be
+processed, and (2) broadcast the Block to the Consensus Group. While the Leader is busy with these tasks, the rest of the
+Consensus Group is waiting, but they'll do their part as soon the Leader is done.
+
+The behavior of Nodes in this Subround is defined by the [SubroundBlock](Components#subroundblock) component.
+
+##### Responsibilities of the Leader
+
+In short, the Leader must pick Transactions from of its current [Data Pool](Components#the-data-pool) to be processed. The
+Leader may freely choose any Transactions for processing, but by default the Leader will prioritize [Cross-Shard
+Transactions](Tasks#executing-cross-shard-transactions) over [Intra-Shard
+Transactions](Tasks#executing-intra-shard-transactions). Moreover, the Nodes are programmed to be greedy, which means that the
+Leader will also prioritize Transactions which will yield the highest rewards.
+
+After choosing the Transactions to be processed, the Leader executes each one in the correct order (it must respect the
+consecutivity of [Account Nonces](Elements#the-nonce-of-an-account)). The Leader then assembles a Block structure from these
+Transactions. The resulting Block structure is then hashed and the hash is written to its Header. Producing a Block is described
+in more detail [in its dedicated section](Tasks#producing-blocks). 
+
+After the Block is complete, the Leader serializes it to a binary representation and broadcasts it to the rest of the Consensus
+Group, for validation.
+
+##### The Validators validate
 
 
+
+#### The Signature Subround
+
+It is implemented as the [SubroundSignature](Components#subroundsignature) component.
+
+#### The End Subround
+
+It is implemented as the [SubroundEnd](Components#subroundend) component.
 
 
 #### Communication during Consensus
-*TODO*
+* ☐ *Topics specific to Consensus*
+* ☐ *When do Nodes register to these Topics*
 
 
 #### Rewarding Nodes for work
@@ -498,7 +560,8 @@ stored in it.
 A critical aspect of the stability of the Network is to avoid adding incorrect or maliciously crafted Blocks to the Blockchain.
 Correct Blocks are produced by a Consensus group that has majority of at least two-thirds of the Nodes acting honestly. But a
 malicious actor may try to determine the Nodes of a Shard to accept a crafted Block by broadcasting its Block Header throughout
-the Shard. A lot of effort went into building mechanisms that protect the Node against such Blocks.
+the Shard *as if it were a legitimate Block*. A lot of effort went into building mechanisms that protect the Node against such
+Blocks.
 
 These sections will first describe how Blockchain correctness is implemented for Shard Blockchains. Later, the Metachain will be
 discussed as well.
@@ -507,7 +570,7 @@ Architecture-wise, the features described here are implemented in the Block Head
 and in the Sync mechanism (package `process/sync`). The interaction between these two components happens as follows:
 
 1. The Node receives Block Headers from the Network, either through Gossip or by request
-1. The newly received Block Header is preliminarily validated by the Block Header Interceptor for integrity and authenticity
+1. A newly received Block Header is preliminarily validated by the Block Header Interceptor for integrity and authenticity
 1. After the preliminary validation done by the Interceptor, the Block Header is saved into a caching component (Cacher) owned
    by the Interceptor (see the `headers` Cacher of the `HdrInterceptorProcessor` struct in
    `process/interceptors/processor/hdrInterceptorProcessor.go`)

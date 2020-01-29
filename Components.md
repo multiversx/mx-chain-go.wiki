@@ -226,7 +226,35 @@ to Shard Nodes or to Metachain Nodes.
 * ☐ *Resolvers: they send a reply back directly to the requesting Peer (the PeerID is in the Message containing the initial request)*
 
 
+[//]: # (--------------------------------)
+### The Consensus State Machine
+* ☐ *Subround architecture*
+* ☐ *struct `spos.Subround`*
+* ☐ *common Subround code*
 
+#### `SubroundStart`
+* ☐ *`SubroundStart.Job()`*
+* ☐ *`SubroundStart.Check()`*
+* ☐ *`SubroundStart.Extend()`*
+
+#### `SubroundBlock`
+* ☐ *`SubroundBlock.Job()`*
+* ☐ *`SubroundBlock.Check()`*
+* ☐ *`SubroundBlock.Extend()`*
+
+#### `SubroundSignature`
+* ☐ *`SubroundSignature.Job()`*
+* ☐ *`SubroundSignature.Check()`*
+* ☐ *`SubroundSignature.Extend()`*
+
+#### `SubroundEnd`
+* ☐ *`SubroundEnd.Job()`*
+* ☐ *`SubroundEnd.Check()`*
+* ☐ *`SubroundEnd.Extend()`*
+
+
+[//]: # (--------------------------------)
+### NodesCoordinator
 
 [//]: # (--------------------------------)
 ### The Data Pool
