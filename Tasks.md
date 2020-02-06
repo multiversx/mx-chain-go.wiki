@@ -307,7 +307,7 @@ The Subrounds of the Consensus are as follows:
 1. [The Signature Subround](Tasks#the-signature-subround), in which the Leader awaits signatures from the Consensus Group,
    expressing their agreement on the Block.
 1. [The End Subround](Tasks#the-end-subround), in which the Leader aggregates the signatures received from the Consensus Group,
-   then broadcasts the Block and commits it to local storage. The rest of the Consensus Group commit it as well.
+   then broadcasts the Block and commits it to local storage. The rest of the Consensus Group commits it as well.
 
 #### The Start Subround
 
@@ -320,8 +320,14 @@ will be - it can only be calculated after the previous Block has been generated 
 In short, the Consensus Group in a Shard is a random subset of the Nodes of that Shard. The probability of any Node to be
 selected for Consensus is not uniform, however: Node Rating is taken into account, and Nodes with a higher Rating factor have a
 higher probability of being chosen for Consensus. The first Node that happens to be selected by this process will be designated
-Leader of Consensus. By design, this process prevents Nodes from influencing their election as Leader. Selecting Nodes for the
-Consensus process of a Round is a task fulfilled by the [NodesCoordinator](Components#nodescoordinator) component.
+**Leader of Consensus**. By design, this process
+prevents Nodes from influencing their election as Leader. Selecting Nodes for the Consensus process of a Round is a task
+fulfilled by the [NodesCoordinator](Components#nodescoordinator) component.
+
+The other members of the Consensus Group are called **Consensus Validators**. Note however that any Node currently connected to
+the Network is also called a Validator, because of their potential of eventually being selected in a Consensus Group. This sets
+them apart from non-selectable Nodes such as Observer Nodes, or Nodes placed in a Shard's waiting list (*TODO link relevant
+section*).
 
 The size of the Consensus Group (i.e. the number of Nodes participating in a Consensus process) is currently a configurable
 parameter of the Network, set in the `nodesSetup.json` file, although in the future it will be a parameter subjected to the
@@ -332,8 +338,11 @@ The behavior of Nodes in this Subround is defined by the [SubroundStart](Compone
 #### The Block Subround
 
 The Leader must accomplish two tasks in this Subround: (1) produce a new Block out of oustanding information waiting to be
-processed, and (2) broadcast the Block to the Consensus Group. While the Leader is busy with these tasks, the rest of the
-Consensus Group is waiting, but they'll do their part as soon the Leader is done.
+processed, and (2) broadcast the Block to the Consensus Group. This procedure is called **proposing a Block**. While the Leader
+is busy with these tasks, the Consensus Validators are waiting.
+
+Once the Leader completes its tasks, it is the Validators' turn do their part: they must process the proposed Block and verify
+it, in order to send their confirmations back to the Leader in the [Signature Subround](Tasks#the-signature-subround).
 
 The behavior of Nodes in this Subround is defined by the [SubroundBlock](Components#subroundblock) component.
 
@@ -342,8 +351,9 @@ The behavior of Nodes in this Subround is defined by the [SubroundBlock](Compone
 In short, the Leader must pick Transactions from of its current [Data Pool](Components#the-data-pool) to be processed. The
 Leader may freely choose any Transactions for processing, but by default the Leader will prioritize [Cross-Shard
 Transactions](Tasks#executing-cross-shard-transactions) over [Intra-Shard
-Transactions](Tasks#executing-intra-shard-transactions). Moreover, the Nodes are programmed to be greedy, which means that the
-Leader will also prioritize Transactions which will yield the highest rewards.
+Transactions](Tasks#executing-intra-shard-transactions), because Cross-Shard Transactions require extra time to be completed, as
+compared to Intra-Shard ones. Moreover, the Nodes are programmed to be greedy, which means that the Leader will also prioritize
+Transactions which will [yield the highest rewards](Tasks#rewarding-nodes-for-work).
 
 After choosing the Transactions to be processed, the Leader executes each one in the correct order (it must respect the
 consecutivity of [Account Nonces](Elements#the-nonce-of-an-account)). The Leader then assembles a Block structure from these
@@ -351,13 +361,35 @@ Transactions. The resulting Block structure is then hashed and the hash is writt
 in more detail [in its dedicated section](Tasks#producing-blocks). 
 
 After the Block is complete, the Leader serializes it to a binary representation and broadcasts it to the rest of the Consensus
-Group, for validation.
+Group, for validation. Note that the Block is broadcasted to the Consensus Group *not as a single structure*, but separately as
+Block Header and Block Body. The reason for this division lies in how P2P messages are broadcasted. This is subject to future
+optimization though. See [Communicating during Consensus](Tasks#communicating-during-consensus) for details on how the Leader
+broadcasts the proposed Block to the Consensus Validators.
 
 ##### The Validators validate
 
+During the Block Subround, the Consensus Validators await a Block from the Leader, doing nothing in particular until both
+components of the Block (Header and Body) have arrived. But once the components of the Block arrive, the Validators react by
+performing the following steps:
+
+1. They ensure that the information in the Header matches what they would expect, such as correct Epoch and correct Round;
+1. They identify what Transactions have been selected by the Leader for this Block, by inspecting the Miniblocks referenced in
+   the Header;
+1. They ensure they have all the information needed before proceeding to execute the Transactions in the proposed Block, and
+   request from their Peers what is missing (or from the Metachain as well, if needed);
+1. Once they have all the information, they iterate over the Transactions and execute them, modifying their local state;
+1. They verify whether the results of their own execution matches the Block proposed by the Leader; this affects their behavior
+   in the next Subround.
+
+The steps listed above are performed by the [BlockProcessor](Components#blockprocessor) component.
+
+See [Communicating during Consensus](Tasks#communicating-during-consensus) for details on how the Leader broadcasts the proposed
+Block to the Consensus Validators.
 
 
 #### The Signature Subround
+
+
 
 It is implemented as the [SubroundSignature](Components#subroundsignature) component.
 
