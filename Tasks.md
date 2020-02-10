@@ -338,7 +338,8 @@ The size of the Consensus Group (i.e. the number of Nodes participating in a Con
 parameter of the Network, set in the `nodesSetup.json` file, although in the future it will be a parameter subjected to the
 Network's Governance system or it may be computed dynamically as a function of Shard size.
 
-The behavior of Nodes in this Subround is defined by the [SubroundStart](Components#subroundstart) component.
+The behavior of Nodes in this Subround is defined by the [SubroundStart](Components#subroundstart) component. As stated at the
+[beginning of this section](Tasks#step-by-step-consensus), the Start Subround is allocated 5% of the total Round time.
 
 #### The Block Subround
 
@@ -349,7 +350,8 @@ is busy with these tasks, the Consensus Validators are waiting.
 Once the Leader completes its tasks, it is the Validators' turn do their part: they must process the proposed Block and verify
 it, in order to send their confirmations back to the Leader in the [Signature Subround](Tasks#the-signature-subround).
 
-The behavior of Nodes in this Subround is defined by the [SubroundBlock](Components#subroundblock) component.
+The behavior of Nodes in this Subround is defined by the [SubroundBlock](Components#subroundblock) component. As stated at the
+[beginning of this section](Tasks#step-by-step-consensus), the Block Subround is allocated 20% of the total Round time.
 
 ##### Responsibilities of the Leader
 
@@ -396,13 +398,39 @@ Block to the Consensus Validators.
 
 #### The Signature Subround
 
+In the previous Subround, the Validators should have received a proposed Block from the Leader and should have processed and
+validated it. If a Validator has found no problems with the proposed Block, then it will notify the Leader of its approval by
+broadcasting a special message. To construct this message, each Validator will feed the hash of the proposed Block into a
+multi-signature scheme: the hash is signed with the Validator's secret BLS key in a manner that allows this signature to be
+aggregated later with the signatures of the other Validators. This means that the Leader will be able to gather these messages
+from the Validators and construct an aggregate signature by combining the individual *partial* signatures into a single
+signature, which is now verifiable with the public BLS key of each Validator that contributed to it.
 
+The Leader spends this Subround awating partial signatures of the hash of the proposed Block. Whenever it receives a partial
+signature from a Consensus Validator, the Leader stores it for the next Subround, when they'll be aggregated. Once the Leader
+has two thirds of the signatures plus one more, the proposed Block is considered accepted and further signatures that arrive
+will be ignored.
 
-It is implemented as the [SubroundSignature](Components#subroundsignature) component.
+It is implemented as the [SubroundSignature](Components#subroundsignature) component. As stated at the [beginning of this
+section](Tasks#step-by-step-consensus), the Signature Subround is allocated 60% of the total Round time.
+
 
 #### The End Subround
 
-It is implemented as the [SubroundEnd](Components#subroundend) component.
+The final steps of the Consensus process are performed mostly by the Leader, which must (1) aggregate the partial signatures
+of the Validators and add it to the Header of the proposed Block, (2) sign the Block with its own secret BLS key, and must
+finally (3) broadcast the Block throughout the Shard (not just to the Consensus Validators). In the meantime, the Leader commits
+the complete Block to its local storage.
+
+The Consensus Validators will now await the complete Block from the Leader, and when it is received, they commit it to their
+local storage.
+
+Note that the entire Shard has been listening on the Consensus process; this means that the rest of the Nodes in the Shard
+should now have the new Block, which they must now analyze using their [Sync mechanisms](Tasks#the-sync-mechanism)
+
+It is implemented as the [SubroundEnd](Components#subroundend) component. As stated at the [beginning of this
+section](Tasks#step-by-step-consensus), the End Subround is allocated 10% of the total Round time.
+
 
 
 #### Communication during Consensus
