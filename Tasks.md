@@ -300,14 +300,19 @@ sequence of Subrounds and their transitions.
 The Subrounds of the Consensus are as follows:
 
 1. [The Start Subround](Tasks#the-start-subround), in which the Consensus State Machine is initialized and Nodes are chosen for
-   Consensus. 
+   Consensus. Time allocated to this Subround: **5%** of the total Round duration.
 1. [The Block Subround](Tasks#the-block-subround), in which a Block is [produced](Tasks#producing-blocks) by the Leader and
    proposed to the Consensus Group. Nodes not part of Consensus receive the Block as well, and
-   process it speculatively.
+   process it speculatively Time allocated to this Subround: **20%** of the total Round duration.
 1. [The Signature Subround](Tasks#the-signature-subround), in which the Leader awaits signatures from the Consensus Group,
-   expressing their agreement on the Block.
+   expressing their agreement on the Block. Time allocated to this Subround: **60%** of the total Round duration.
 1. [The End Subround](Tasks#the-end-subround), in which the Leader aggregates the signatures received from the Consensus Group,
-   then broadcasts the Block and commits it to local storage. The rest of the Consensus Group commits it as well.
+   then broadcasts the Block and commits it to local storage. The rest of the Consensus Group commits it as well. Time allocated
+   to this Subround: **10%** of the total Round duration.
+
+The remaining 5% of the Round time is *TODO*.
+
+The Node will extend the Subrounds if needed. *TODO expand* *TODO explain `processingThresholdPercentage`*
 
 #### The Start Subround
 
