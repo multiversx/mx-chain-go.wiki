@@ -246,7 +246,6 @@ component dedicated to handling SmartContracts: the [Virtual Machine](VM).
 
 
 ### Participating in Consensus
-*TODO*
 
 Nodes of the Elrond Network append new [Blocks](Elements#blocks) to the [Blockchain](Elements#the-blockchain-briefly) with
 consistent regularity: put briefly, a new Block is produced and validated every [Round](Elements#the-round), regardless of how
