@@ -378,8 +378,10 @@ performing the following steps:
 1. They ensure they have all the information needed before proceeding to execute the Transactions in the proposed Block, and
    request from their Peers what is missing (or from the Metachain as well, if needed);
 1. Once they have all the information, they iterate over the Transactions and execute them, modifying their local state;
-1. They verify whether the results of their own execution matches the Block proposed by the Leader; this affects their behavior
-   in the next Subround.
+1. They verify whether the results of their own execution matches the Block proposed by the Leader. This includes checking
+   all Miniblock Hashes and their Shard references, comparing the Root Hash of the proposed Block with the Root Hash produced
+   locally, and other in-depth verifications against the proposed Block. In case of single error or mismatch, a Validator will
+   reject the Block and will withhold its signature in the following Signature Subround.
 
 The steps listed above are performed by the [BlockProcessor](Components#blockprocessor) component.
 
