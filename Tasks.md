@@ -4,8 +4,8 @@
 
 ## Overview of the tasks performed by the Node
 
-The Elrond Network is a peer-to-peer network of machines called **Nodes**. The
-Nodes perform all the tasks required by the Elrond protocol:
+The MultiversX Network is a peer-to-peer network of machines called **Nodes**. The
+Nodes perform all the tasks required by the MultiversX protocol:
 
 * they accept transactions from users in the outside world (see [Receiving Transactions](Tasks#receiving-transactions))
 * they execute the transactions and put them into blocks (see [Building a Block](Tasks#building-a-block))
@@ -21,7 +21,7 @@ Nodes perform all the tasks required by the Elrond protocol:
   Network](Tasks#requesting-information-from-peers))
 * they communicate constantly with each other and relay messages from one another, ensuring reliable and efficient peer-to-peer
   communication (see [Propagation of information](Tasks#propagation-of-information))
-* they manage an impredictible, yet deterministic randomness source (see [Generating randomness](Tasks#generating-randomness))
+* they manage an unpredictable, yet deterministic randomness source (see [Generating randomness](Tasks#generating-randomness))
 * they constantly supervise each other, to detect any accidental faults in processing or malicious activity as early as possible
   (see [Ensuring tolerance to faults](Tasks#ensuring-tolerance-to-faults) and [Detecting malicious
   activity](Tasks#detecting-malicious-activity)
@@ -39,7 +39,7 @@ possible, the Node must be a complex piece of software.
 
 ### Receiving Transactions
 
-The main purpose of the Nodes in the Elrond Network is to execute the Transactions requested by its users. When a user wants to
+The main purpose of the Nodes in the MultiversX Network is to execute the Transactions requested by its users. When a user wants to
 request the execution of a Transaction, they submit it to any Node's [REST API](Components#the-rest-api), as doing this causes
 the Node to propagate the Transaction throughout the rest of the Network, which will lead to its
 [execution](Tasks#executing-transactions) and its eventual inclusion in the [Blockchain](Elements#the-blockchain-briefly). This
@@ -55,20 +55,20 @@ See below for details.
 #### The Wallet
 
 While any user can submit a desired Transaction to any Node directly through its REST API, there is a convenient method of
-submitting Transactions to the Network at large: Elrond provides a Web application which, among other features, enables its
+submitting Transactions to the Network at large: MultiversX provides a Web application which, among other features, enables its
 users to easily submit Transactions to the Network without having to worry about technicalities such as composing a valid
-Transaction, signing it and selecting an appropriate Node to submit it to. This Web application is the Elrond Wallet, currently
-submitting Transactions to the Testnet and is accessible at [testnet.elrond.com/#/wallet](https://testnet.elrond.com/#/wallet/).
+Transaction, signing it and selecting an appropriate Node to submit it to. This Web application is the MultiversX Wallet, currently
+submitting Transactions to the Testnet and is accessible at [https://testnet-wallet.multiversx.com/](https://testnet-wallet.multiversx.com/).
 
-To create a Transaction, the Wallet takes user input, such as the destination Account and the sum of ERD to transfer, then uses
+To create a Transaction, the Wallet takes user input, such as the destination Account and the sum of EGLD to transfer, then uses
 this input to perform the operations described in the section [Creating a Transaction](Elements#creating-a-transaction). The
 resulting Transaction is passed to the [Proxy](Tasks#the-proxy), which is an intermediary application that handles incoming
-Transaction requests from the Wallet and submits them to certain dedicated Nodes in the Elrond Network.
+Transaction requests from the Wallet and submits them to certain dedicated Nodes in the MultiversX Network.
 
 
 #### The Proxy
 
-While any Node in the Network can accept Transaction requests, the [Elrond Wallet](Tasks#the-wallet) submits Transactions to the
+While any Node in the Network can accept Transaction requests, the [MultiversX Wallet](Tasks#the-wallet) submits Transactions to the
 Proxy application, which maintains a list of Nodes to forward Transaction requests to - these Nodes are selected in such manner
 that any Transaction submitted to them will be processed by the Network as soon and as efficiently as possible.
 
@@ -93,8 +93,8 @@ disabled its REST API.
 
 ### Executing Transactions
 
-In its very simplest form, a [Transaction](Elements#transactions) is the atomic transfer of [ERD](Elements#elrond-tokens)
-between two specific [Accounts](Elements#accounts). After a Transaction is executed, commited to the
+In its very simplest form, a [Transaction](Elements#transactions) is the atomic transfer of [EGLD](Elements#multiversx-tokens)
+between two specific [Accounts](Elements#accounts). After a Transaction is executed, committed to the
 [Blockchain](Elements#the-blockchain-briefly) and declared [final](Elements#block-finality), the Transaction takes full effect
 and cannot ever be reverted anymore. More complex Transactions also require [executing
 SmartContracts](Tasks#executing-smartcontracts) and storing the results, but the principle remains the same for all
@@ -115,18 +115,18 @@ against any faults it may contain, then its inclusion in a [Block](Elements#bloc
 
 Executing *any* kind of Transaction requires a non-negligible computational effort to be expended by the Nodes. This effort
 involves the consumption of time, computational power and electrical energy - real-world resources which cost real-world money.
-To compensate people who run Nodes on their machines, the Elrond Protocol dictates that Nodes will receive compensation for
-their work, paid in ERD.
+To compensate people who run Nodes on their machines, the MultiversX Protocol dictates that Nodes will receive compensation for
+their work, paid in EGLD.
 
 But the exact amount of real-world resources consumed by a Node to execute a Transaction is difficult to quantify. A solution to
 this problem, popular across many Blockchain platforms, is to use an abstract unit called [Gas](Tasks#gas) for quantifying
-computational effort. Gas is then used to calculate the amount of ERD received by Nodes as compensation for their work.
+computational effort. Gas is then used to calculate the amount of EGLD received by Nodes as compensation for their work.
 Measuring computational effort in Gas instead of CPU cycles, Joules or the market price of hardware is a simplification, of
 course, but it is very useful and flexible. The exact amounts of Gas consumed by Nodes for the tasks it performs is described in
 the section [Gas consumed by operations](Tasks#gas-consumed-by-operatons).
 
 In principle, executing a Transaction would be a straightforward process, regardless of its type, but in practice, it is
-complicated by the fact that the Elrond Network is [sharded](Elements#sharding-briefly) (i.e. fragmented) in order to achieve
+complicated by the fact that the MultiversX Network is [sharded](Elements#sharding-briefly) (i.e. fragmented) in order to achieve
 higher efficiency. More specifically, Sharding affects the execution of Transactions due to [State
 Sharding](Elements#state-sharding), which separates and distributes the information required to execute Transactions across a
 carefully controlled number of Shards. As a direct consequence, information about the Accounts themselves is divided throughout
@@ -149,7 +149,7 @@ Transactions where current Shard is the Destination Shard. See [Types of Miniblo
 Block](Elements#types-of-miniblocks-within-a-block) for more details.
 
 As one would expect, Intra-Shard Transactions are easier to execute and will finalize earlier than Cross-Shard Transactions,
-which require extra steps. The Elrond Network aims to organize the Account Space in a way that minimizes the number of
+which require extra steps. The MultiversX Network aims to organize the Account Space in a way that minimizes the number of
 Cross-Shard Transactions and maximizes the number of Intra-Shard Transactions. See the subsections below for details on how both
 types of Transactions are executed.
 
@@ -170,7 +170,7 @@ The steps of execution are as follows:
 1. [Certain Nodes](Tasks#the-nodes-chosen-for-consensus) of the Shard begin the [Consensus
    process](Tasks#participating-in-consensus).
 1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the Intra-Shard Transaction.
-   This results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account and then added to the
+   This results in the sum of [EGLD](Elements#multiversx-tokens) being deducted from the Sender Account and then added to the
    Destination Account.
 1. The rest of the Nodes in the Consensus group validate the proposed Block and validate the result available in the Block
    Header (e.g. root hashes).
@@ -195,14 +195,14 @@ by Nodes that belong to the Shard of the Sender Account, regardless of the type 
 a Cross-Shard Transaction __has only half the information it requires__ to completely execute the Transaction, namely the Sender
 Account. To execute the Transaction in full, the Node would hypothetically require the Destination Account to be retrieved from
 the Shard it is assigned to. But this would go against the main advantage of Sharding, namely to keep information separated and
-process it separately in order to gain performance. To avoid this contradiction, Elrond Nodes employ an alternative method of
+process it separately in order to gain performance. To avoid this contradiction, MultiversX Nodes employ an alternative method of
 executing Cross-Shard Transactions: they __execute the Cross-Shard Transaction in half__ inside the Shard of the Sender Account,
 then send a partial result to the Shard of the Destination Account for completion. The steps are as follows:
 
 1. [Certain Nodes](Tasks#the-nodes-chosen-for-consensus) of the Shard begin the [Consensus
    process](Tasks#participating-in-consensus).
 1. The Leader Node of the Consensus group [proposes a Block](Tasks#producing-blocks) which includes the half-executed Cross-Shard
-   Transaction. This results in the sum of [ERD](Elements#elrond-tokens) being deducted from the Sender Account, but __the sum is not
+   Transaction. This results in the sum of [EGLD](Elements#multiversx-tokens) being deducted from the Sender Account, but __the sum is not
    added to the Destination Account__, because the information on the Destination Account is stored by Nodes of a different
    Shard.
 1. The rest of the Nodes in the Consensus group execute the proposed Block and validate the result available in the Block
@@ -247,7 +247,7 @@ component dedicated to handling SmartContracts: the [Virtual Machine](VM).
 
 ### Participating in Consensus
 
-Nodes of the Elrond Network append new [Blocks](Elements#blocks) to the [Blockchain](Elements#the-blockchain-briefly) with
+Nodes of the MultiversX Network append new [Blocks](Elements#blocks) to the [Blockchain](Elements#the-blockchain-briefly) with
 consistent regularity: put briefly, a new Block is produced and validated every [Round](Elements#the-round), regardless of how
 many [Transactions had to be executed](Tasks#executing-transactions). This means that even if there are no user-requested
 Transactions, a Block will still be produced, containing Reward Transactions. Ideally, there will be one Block added to the
@@ -257,12 +257,12 @@ Round due to severe connectivity issues (see [Fork resolution](Tasks#fork-resolu
 
 The Consensus process lies at the heart of the Protocol, because almost everything the Nodes do is either in preparation for, or
 as a consequence of a Consensus process. And because a Consensus process results in the next Block to be added to the
-Blockchain, its security is of high importance. The Elrond Network relies on the Boneh-Lynn-Schacham (BLS) signing scheme, which
+Blockchain, its security is of high importance. The MultiversX Network relies on the Boneh-Lynn-Schacham (BLS) signing scheme, which
 allows for a very efficient Consensus process. This efficiency comes from not requiring randomness at all when signing, and
 so-called "commitment hashes" are not required, compared to other signing schemes. This eliminates a remarkable amount of
 overhead.
 
-At any given moment, there are as many Blockchains in the Elrond Network as there are Shards (Blockchains and Shards may merge
+At any given moment, there are as many Blockchains in the MultiversX Network as there are Shards (Blockchains and Shards may merge
 and split, though - see [Adaptive State Sharding](Elements#adaptive-state-sharding)). This grants the Network its
 efficiency and high throughput, but it also means that there is a separate Consensus process executed within each Shard per
 Round. The Metachain is no exception, although its Consensus process is only slightly different from the Consensus within
@@ -477,7 +477,7 @@ section](Tasks#step-by-step-consensus), the End Subround is allocated 10% of the
 
 #### Epochs and rounds
 
-Elrond network expresses timeline in units of rounds and epochs. Each round has a fixed time duration, decided at genesis, and
+MultiversX network expresses timeline in units of rounds and epochs. Each round has a fixed time duration, decided at genesis, and
 consistent on all nodes in the network. In each round, inside a shard, at most one block can be added to the shard's blockchain. 
 There can be rounds where no block is added to the blockchain, for example when consensus is not reached or when the consensus group 
 leader is offline and there is no one to propose a new block. The consensus over a block proposed in one round is done in several
@@ -486,7 +486,7 @@ timeframe defined as subdivisions of the round time (subrounds). The round index
 calculation of the consensus group together with the randomness source, also used to decide if a new epoch needs to be started.
 
 One epoch contains a predefined number of rounds, expressed as "best effort". This is because it might vary a bit due to confirmation
-blocks used for the fork choice and block finality mechanism implemented in Elrond. In this situation, for a shard it would be correct 
+blocks used for the fork choice and block finality mechanism implemented in MultiversX. In this situation, for a shard it would be correct 
 to say that an epoch is the time between two confirmed start of epoch blocks generated by metachain. For metachain, one epoch is composed 
 by at least the defined number of rounds in an epoch, plus the number of rounds to agree on the start of epoch block, with the mention that
 once the predefined number of rounds for an epoch have passed, a newly proposed block can only be a start of epoch block. There are however 
@@ -613,7 +613,7 @@ Technically, the components responsible with requesting/resolving are located in
 The above process also works for intra-shard data (cross shard ID becomes self shard ID and thus, the topics will resemble something like `transactions_0` with its side topic `transactions_0_REQUEST`)
 
 ### Communicating with the Metachain
-Suppose the node we are analyzing is a shard node. All nodes from the Elrond Network listens to the `metablock` topic. Thus, the `metablock` topic is a global topic. Whenever a meta block header is produced by the metachain, the block will traverse the network, each node being notified that a new metablock has been produced. After validated by the metablock interceptor, the block gets stored in the data pool. A process specific component called BlockTracker, as the name suggests, will keep track of all produced blocks (intra shard and metachain) and will change its state accordingly. This component will get to know the block's height of its blockchain notarized by the metachain (it can find out that it just produced a block on a wrong fork and thus, it will start the rollback process). Also, it will find the highest nonce produced on its blockchain (if it is in a synchronizing process) and will know many headers to request from the network.
+Suppose the node we are analyzing is a shard node. All nodes from the MultiversX Network listens to the `metablock` topic. Thus, the `metablock` topic is a global topic. Whenever a meta block header is produced by the metachain, the block will traverse the network, each node being notified that a new metablock has been produced. After validated by the metablock interceptor, the block gets stored in the data pool. A process specific component called BlockTracker, as the name suggests, will keep track of all produced blocks (intra shard and metachain) and will change its state accordingly. This component will get to know the block's height of its blockchain notarized by the metachain (it can find out that it just produced a block on a wrong fork and thus, it will start the rollback process). Also, it will find the highest nonce produced on its blockchain (if it is in a synchronizing process) and will know many headers to request from the network.
 From the metachain point of view, each metachain node is wired on all shard headers topics (`shardBlocks_0`, `shardBlocks_1`, `shardBlocks_2`...) and will receive the shard headers accordingly. The BlockTracker component embedded in each and every metachain node will further validate the shard headers, computing the longest chain a shard did built. Whenever a new metachain block header will be produced, besides the regular information held (nonce, timestamp, signatures and so on) it will hold the shard block header hashes notarized and another list of miniblock hashes included in the notarized shard headers. These intermediate structures called miniblocks enable the inclusion if thousands of transactions in structures that are under 1MB each ensuring in the same time the security of the whole system.
 
 ### Ensuring tolerance to faults and malice
@@ -659,7 +659,7 @@ relies on the fact that every Node in a Shard can deterministically calculate wh
 Consensus group in the Round specified by the Block, and can also determine which Node was the Consensus Leader (i.e. the one
 which proposed the Block).
 
-Calculating the entire Consensus group for any given Round is possible in the Elrond Network because of how the randomness
+Calculating the entire Consensus group for any given Round is possible in the MultiversX Network because of how the randomness
 source for Consensus selection is calculated, described in detail in [this Medium
 post](https://medium.com/elrondnetwork/elrond-improvement-change-in-consensus-and-randomness-source-d764a3fad35).  This
 randomness source has three important properties: (1) it cannot be made available to the next Consensus group until the current
