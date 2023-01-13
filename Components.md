@@ -89,7 +89,7 @@ The JSON request accepted by any of the endpoints in this group has the followin
 ```
 
 If there is a SmartContract to be found at `ScAddress`, it will be loaded and its function `FuncName` executed with the
-arguments `Args`. The function `FuncName` must have been written to call special API functions provided by the Elrond Environment
+arguments `Args`. The function `FuncName` must have been written to call special API functions provided by the MultiversX Environment
 Interface to be able to return values to the outside world.
 
 The value returned by calling `FuncName` is handled differently by each of the following endpoints.
