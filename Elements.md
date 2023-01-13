@@ -178,26 +178,26 @@ fields empty / unset. This is because the value for the `Signature` field will b
 Transaction](Elements#signing-a-transaction), and only afterwards is the `Signature` field set to the newly generated value.
 These steps are described in the following subsections. 
 
-There are minor differences between creating Transactions that simply transfer [ERD](Elements#elrond-tokens) and creating
+There are minor differences between creating Transactions that simply transfer [EGLD](Elements#multiversx-tokens) and creating
 Transactions that call a [SmartContract](Elements#smartcontracts). *TODO add more overview here*
 
 ##### Defining a Transaction 
 
 Defining a Transaction requires the following pieces of information:
 
-* __`Value`__: The amount of [ERD](Elements#elrond-tokens) to be transferred by this Transaction. The `Value` is a very large
-    integer, specifiying how many [attoElrond](Elements#elrond-token-subdivisions) to transfer. Note that 1 Elrond = 10^18 attoElrond.
+* __`Value`__: The amount of [EGLD](Elements#multiversx-tokens) to be transferred by this Transaction. The `Value` is a very large
+    integer, specifying how many [attoEGLD](Elements#multiversx-token-subdivisions) to transfer. Note that 1 EGLD = 10^18 attoEGLD.
 * __`Sender Address`__: a byte array representing the address of the Sender [Account](Elements#accounts) which is initiating the
-  Transaction and is sending an amount of ERD to the Destination Account, as specified by the `Value` field. If this
+  Transaction and is sending an amount of EGLD to the Destination Account, as specified by the `Value` field. If this
   Transaction involves the [execution of a SmartContract](Home#executing-smartcontracts), then the SmartContract will be executed on
   the behalf of the Sender Account.
-* __`Receiver Address`__: a byte array representing the address of the Receiver Account, which will receive the amound of ERD
+* __`Receiver Address`__: a byte array representing the address of the Receiver Account, which will receive the amount of EGLD
     specified by the Transaction. This address may belong to a [SmartContract](Elements#smartcontracts) Account, thus executing this
     Transaction implies executing some code from the SmartContract.
 * __`Nonce`__: the [Nonce](Elements#the-nonce-of-an-account) associated with the Sender Account. *TODO expand? also explain how it must
     be acquired*
-* __`GasPrice`__: the amount of attoElronds that the Sender Account will pay for each unit of [Gas](Home#gas) consumed by Nodes
-  for the execution of this Transaction. `GasPrice` will be used to compute the amount of ERD received by the Node which
+* __`GasPrice`__: the amount of attoEGLDs that the Sender Account will pay for each unit of [Gas](Home#gas) consumed by Nodes
+  for the execution of this Transaction. `GasPrice` will be used to compute the amount of EGLD received by the Node which
   executes this Transaction and adds it to a [proposed Block](Home#producing-blocks), as
   [compensation](Home#rewarding-nodes-for-their-work) for the expended computational effort.
 * __`GasLimit`__: the limit of units of Gas that a Node may consume to execute this Transaction, limiting the maximum cost that
@@ -258,7 +258,7 @@ Account is considered to [own that Account](Elements#account-ownership).
 A Nonce is a number the value of which is used only once, then changed to a new value. The simplest Nonce is the incrementing
 Nonce - after each usage of the value, it is incremented. Incrementing Nonces also have the advantage of being ordered, thus
 they force a sort of arrow-of-time in a single direction across the entire Network. Because virtually all Nonces used by the
-Elrond Network are incrementing Nonces, the "incrementing" quality is usually left implied and the term "Nonce" is used without
+MultiversX Network are incrementing Nonces, the "incrementing" quality is usually left implied and the term "Nonce" is used without
 adjective.
 
 As an example, each [Transaction](Elements#transactions) requires a Nonce. Specifically, this is the [current Nonce of the
@@ -269,14 +269,14 @@ Another example is the [Nonce of a Block](Elements#the-nonce-of-a-block). *TODO 
 
 
 
-### Elrond tokens 
+### MultiversX tokens 
 *TODO*
 
-#### Elrond token subdivisions 
+#### MultiversX token subdivisions 
 *TODO*
 
-* ☐ *Transaction Value and Transaction GasPrice are specified in attoElronds*
-* ☐ *Do the prefixes for Elrond values follow the SI prefixes?*
+* ☐ *Transaction Value and Transaction GasPrice are specified in attoEGLDs*
+* ☐ *Do the prefixes for MultiversX values follow the SI prefixes?*
 
 
 
