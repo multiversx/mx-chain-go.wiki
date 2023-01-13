@@ -24,10 +24,10 @@ abstracted runtime environment, independent of the physical platform or of the u
 similar to the Java Virtual Machine, although designed for a more specialized purpose and enriched with APIs that enable the
 programs it runs to perform Blockchain-specific operations.
 
-In order to execute SmartContract code, the Elrond Node currently provides its own custom Virtual Machine, called [IELE
+In order to execute SmartContract code, the MultiversX Node currently provides its own custom Virtual Machine, called [IELE
 VM](IELEVM). The Node is not limited to this specific VM, though: by virtue of its [Virtual Machine
 Adapter](VM#virtual-machine-adapter), the Node can theoretically support any number of different Virtual Machines. There is
-ongoing work to integrate a WASM-based VM with the Elrond Node. Still, the VM best supported by the Elrond Node is currently
+ongoing work to integrate a WASM-based VM with the MultiversX Node. Still, the VM best supported by the MultiversX Node is currently
 the IELE VM.
 
 
@@ -40,7 +40,7 @@ the IELE VM.
 
 A [SmartContract](Elements#smartcontracts) is a piece of code containing individually-callable functions named Methods, which
 perform some predefined tasks on the Blockchain, on behalf of its caller. These tasks are designed by the developer of the
-SmartContract, and are available to any user of the Elrond Network to call. 
+SmartContract, and are available to any user of the MultiversX Network to call. 
 
 The SmartContract developer [writes the code](VM#writing-a-smartcontract) of the SmartContract in their programming language of
 choice, targeting a specific VM. It is important that developers document the behavior of their SmartContracts properly, because
